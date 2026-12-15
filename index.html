@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Auditoría comercial</title>
@@ -4001,7 +4002,7 @@ paintIcon('iconResumenConv', 'layers', 'var(--ink-soft)');
   });
   document.getElementById('btnSalir').addEventListener('click', salir);
 
-  if (leerSesion()) entrar(); else document.getElementById('loginUsuario').focus();
+  entrar(); // COPIA SOLO DE LECTURA: sin pantalla de login (rama vista-sin-login)
 })();
 </script>
 </body>
