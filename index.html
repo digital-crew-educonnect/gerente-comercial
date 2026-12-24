@@ -3844,9 +3844,8 @@ function pintarSemaforo() {
   els.semaforoGrid.innerHTML = tarjetas.join('');
 }
 
-/* ---- Inversión publicitaria y venta en frío/cruzada (Resumen). Fuente: hoja "Reporte de mkt y ventas", leída por n8n ---- */
+/* ---- Inversión publicitaria (Resumen). Fuente: hoja "Reporte de mkt y ventas", leída por n8n ---- */
 const INVERSION_MAXIMA = 17000;   // si la hoja trae otro máximo, manda la hoja
-const META_VENTA_FRIA = 40000;    // igual: la meta de la hoja tiene prioridad
 const EMBUDOS_INVERSION = [
   { clave: 'web', nombre: 'Web', color: '#17181b' },
   { clave: 'campanas', nombre: 'Campañas', color: '#ffffff' },
@@ -3918,14 +3917,21 @@ function pintarInversion() {
     (mes.suma && e.monto != null ? Math.round(e.monto / mes.suma * 100) + '%' : '—') + '</em></li>').join('');
 }
 
+/* ---- Venta en frío / venta cruzada: ventas ganadas del mes en Kommo que traen alguna de estas etiquetas ---- */
+const META_VENTA_FRIA = 40000;
+// se comparan sin acentos, mayúsculas ni guiones: "Cross-selling" y "Cross selling" son la misma
+const ETIQUETAS_VENTA_FRIA = ['venta cruzada', 'cross selling', 'crossselling', 'venta en frio', 'venta fria'];
+const limpiarEtiqueta = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-_\s]+/g, ' ').trim();
+function ventasEnFrio(ganados) {
+  const propias = (ganados || []).filter(g => (g.etiquetas || []).some(t => ETIQUETAS_VENTA_FRIA.includes(limpiarEtiqueta(t))));
+  return { ventas: propias.length, monto: propias.reduce((a, g) => a + (g.monto || 0), 0) };
+}
 function pintarVentaFria() {
   const el = id => document.getElementById(id);
-  const { fecha, i, hoja } = mesFinanzas();
-  // La fila "Venta en frío y venta cruzada" manda. Si la pestaña no la tiene (2026), queda la venta cruzada de web.
-  const soloCruzada = !!hoja && !hoja.ventaFria;
-  const serie = hoja && (hoja.ventaFria || hoja.ventaCruzadaWeb);
-  const vendido = serie ? serie[i] : null;
-  const meta = (hoja && hoja.metaVentaFria) || META_VENTA_FRIA;
+  const m = RES.metaMes, datos = m && m.cruzada; // el mismo mes y la misma consulta que "Meta cumplida del mes"
+  const [y, mesNum] = RES.hasta.split('-').map(Number);
+  const fecha = new Date(y, mesNum - 1, 1);
+  const vendido = datos ? datos.monto : null, meta = META_VENTA_FRIA;
   const pct = vendido == null ? 0 : (vendido / meta) * 100, lleno = Math.min(pct, 100);
   const pctTxt = vendido == null ? '—' : pct.toLocaleString('es-MX', { maximumFractionDigits: 1 });
   const r = 84, largo = 2 * Math.PI * r, arco = largo * lleno / 100;
@@ -3946,8 +3952,9 @@ function pintarVentaFria() {
     '<li><span>Vendido</span><b>' + pesosMx(vendido) + '</b></li>' +
     '<li><span>' + (vendido >= meta ? 'Arriba de la meta' : 'Falta') + '</span><b>' + pesosMx(vendido == null ? null : Math.abs(meta - vendido)) + '</b></li>' +
     '<li><span>Meta</span><b>' + pesosMx(meta) + '</b></li>';
-  el('ventaFriaNota').textContent = avisoFinanzas() || (vendido == null ? 'Sin captura en la hoja'
-    : soloCruzada ? 'Solo venta cruzada de web: ' + fecha.getFullYear() + ' no tiene fila de venta en frío' : '');
+  el('ventaFriaNota').textContent = !m ? 'Cargando…' : !datos ? 'No se pudo cargar'
+    : datos.ventas ? datos.ventas + (datos.ventas === 1 ? ' venta ganada' : ' ventas ganadas') + ' en Kommo con etiqueta de venta cruzada o en frío'
+    : 'Sin ventas ganadas este mes con etiqueta de venta cruzada o en frío';
 }
 
 /* ---- Meta cumplida del mes (Resumen): ventas ganadas del mes contra la meta mensual. Datos reales ---- */
@@ -3970,7 +3977,7 @@ async function cargarMetaMes(filtros, desde, hasta, delPeriodo) {
     }
     if (num !== reporteNum) return;
     const emb = Object.values(payload.por_embudo || {});
-    resumenDato('metaMes', { ...mes, ventas: emb.reduce((a, e) => a + (e.ganado || 0), 0), monto: emb.reduce((a, e) => a + (e.monto_ganado || 0), 0) });
+    resumenDato('metaMes', { ...mes, ventas: emb.reduce((a, e) => a + (e.ganado || 0), 0), monto: emb.reduce((a, e) => a + (e.monto_ganado || 0), 0), cruzada: ventasEnFrio(payload.ganados_detalle) });
   } catch (err) {
     if (num === reporteNum) resumenDato('metaMes', { error: true });
     console.error(err);
