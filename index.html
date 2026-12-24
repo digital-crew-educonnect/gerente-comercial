@@ -655,9 +655,6 @@
   .stats-row > .stat-card.plain:first-child .delta { background: #fff; }
   /* Conversión dentro del embudo: seis tarjetas en dos filas de tres */
   @media (min-width: 641px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  /* "Entrantes" va siempre en el melón de la marca, el del punto del logo */
-  #respTimesStats .stat-card.melon { background: #f3c6b3; }
-  #respTimesStats .stat-card.melon :is(.stat-label, .stat-value, .stat-sub, .sub-line) { color: var(--ink); }
 
   /* En paneles de media columna las tarjetas van apiladas para que las cifras grandes no se corten */
   .calif-row .stat-card { flex-direction: column; align-items: flex-start; gap: 10px; border-radius: var(--radius-md); padding: 14px; min-width: 0; }
@@ -1402,8 +1399,19 @@ document.querySelectorAll('[data-preset]').forEach(btn => {
     els.dateFrom.value = fmt(from);
     els.dateTo.value = fmt(to);
     marcarPresetActivo();
+    pedirReporte();
   });
 });
+
+// Al elegir un rango rápido el reporte se genera solo. Si ya hay uno en curso, el nuevo queda en cola
+// y el que va corriendo se corta en su siguiente paso. reporteNum descarta respuestas de un periodo anterior.
+let reporteEnCola = false;
+let reporteNum = 0;
+function pedirReporte() {
+  if (!els.btnGenerar.disabled) { els.btnGenerar.click(); return; }
+  reporteEnCola = true;
+  setStatus('Cambiaste de periodo: el reporte se actualiza solo en un momento…', 'pending');
+}
 
 // Resalta el rango rápido cuyo intervalo coincide con las fechas elegidas.
 function rangoDePreset(nombre) {
@@ -1610,6 +1618,8 @@ els.btnGenerar.addEventListener('click', async (ev) => {
   const tagIds = [...document.querySelectorAll('.tagCheck:checked')].map(c => Number(c.value));
   const useSnapshot = calificadosMode === 'actual';
 
+  const desde = els.dateFrom.value, hasta = els.dateTo.value;
+  reporteNum++;
   els.btnGenerar.disabled = true;
   sinCache = !!(ev && ev.shiftKey);
   reiniciarMemoReporte();
@@ -1617,12 +1627,12 @@ els.btnGenerar.addEventListener('click', async (ev) => {
   abrirFiltros(false);
   setStatus('Generando reporte de desempeño, cross-tab de calificados, llamadas y tiempos de respuesta…', 'pending');
   els.resultsRow.style.display = 'none';
-  resumenReiniciar(els.dateFrom.value, els.dateTo.value);
+  resumenReiniciar(desde, hasta);
 
   try {
     const perfBody = {
       type: 'leads', view: 'performance',
-      date_from: els.dateFrom.value, date_to: els.dateTo.value,
+      date_from: desde, date_to: hasta,
       filter_by: filterBy,
       pipeline_ids: pipelineIds, agent_ids: agentIds, tag_ids: tagIds,
     };
@@ -1630,21 +1640,22 @@ els.btnGenerar.addEventListener('click', async (ev) => {
       type: 'leads', view: 'qualified_crosstab',
       pipeline_ids: pipelineIds, agent_ids: agentIds, tag_ids: tagIds,
     };
-    if (!useSnapshot) { crossBody.date_from = els.dateFrom.value; crossBody.date_to = els.dateTo.value; }
+    if (!useSnapshot) { crossBody.date_from = desde; crossBody.date_to = hasta; }
     const callsBody = {
       type: 'calls',
-      date_from: els.dateFrom.value, date_to: els.dateTo.value,
+      date_from: desde, date_to: hasta,
       agent_ids: agentIds,
     };
     const respTimesBody = {
       type: 'leads', view: 'response_times',
-      date_from: els.dateFrom.value, date_to: els.dateTo.value,
+      date_from: desde, date_to: hasta,
       pipeline_ids: pipelineIds,
     };
 
     const [perfData, crossData, callsData, respTimesData] = await Promise.all([
       callWebhook(perfBody, 'inicial'), callWebhook(crossBody, 'inicial'), callWebhook(callsBody, 'inicial'), callWebhook(respTimesBody, 'inicial')
     ]);
+    if (reporteEnCola) return; // ya pidieron otro periodo
 
     const perfPayload = extractPayload(perfData, 'por_embudo');
     renderResultados(perfPayload);
@@ -1675,21 +1686,22 @@ els.btnGenerar.addEventListener('click', async (ev) => {
     const filtrosSemestre = { pipelineIds, agentIds, tagIds };
     // Actividad diaria va sola y antes que el resto: pagina cientos de mensajes y, en paralelo con los demás, Kommo responde 429
     setStatus('Tableros principales listos · cargando Actividad diaria…', 'pending');
-    await cargarMensajesWa(filtrosSemestre, els.dateFrom.value, els.dateTo.value);
+    await cargarMensajesWa(filtrosSemestre, desde, hasta);
+    if (reporteEnCola) return;
     // Las gráficas mes a mes (Productividad y Ventas) e Iteraciones no se piden aquí: se cargan la primera vez que se abre su pestaña.
     registrarPestanasPerezosas({
-      productividad: [() => cargarLlamadasMes(filtrosSemestre, els.dateFrom.value, els.dateTo.value)],
+      productividad: [() => cargarLlamadasMes(filtrosSemestre, desde, hasta)],
       ventas: [
-        () => cargarComparativaParcial(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
+        () => cargarComparativaParcial(filtrosSemestre, desde, hasta),
       ],
       iteraciones: [() => cargarIteraciones(filtrosSemestre)],
     });
     const tareas = [
-      cargarLeadsCampanas(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
-      cargarGanados(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
+      cargarLeadsCampanas(filtrosSemestre, desde, hasta),
+      cargarGanados(filtrosSemestre, desde, hasta),
       cargarLeadsVivos(filtrosSemestre),
-      cargarSeguimientoSemanal(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
-      cargarComparativaTiempos(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
+      cargarSeguimientoSemanal(filtrosSemestre, desde, hasta),
+      cargarComparativaTiempos(filtrosSemestre, desde, hasta),
     ];
     let terminadas = 0;
     setStatus(`Tableros principales listos · cargando el resto (0/${tareas.length})…`, 'pending');
@@ -1705,6 +1717,7 @@ els.btnGenerar.addEventListener('click', async (ev) => {
     console.error(err);
   } finally {
     els.btnGenerar.disabled = false;
+    if (reporteEnCola) { reporteEnCola = false; els.btnGenerar.click(); }
   }
 });
 
@@ -2355,7 +2368,9 @@ async function cargarComparativaParcial(filtros, desdeStr, hastaStr) {
   els.comparativaParcialBadge.textContent = COMPARATIVA_PARCIAL_MESES + ' meses';
   els.comparativaParcialTable.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>';
   try {
+    const num = reporteNum;
     const resultados = await fetchPeriodosPerformance(periodos, 'created_at', filtros);
+    if (num !== reporteNum) return;
     const datos = resultados.map(r => ({ label: r.label, titulo: r.titulo, corto: mesDelPeriodo(r), ...sumarEmbudos(r.payload) }));
     renderComparativaParcial(datos);
     els.rawJsonComparativaParcial.textContent = JSON.stringify(datos, null, 2);
@@ -2504,12 +2519,14 @@ function renderComparativaParcial(datos) {
 /* ============================== RENDER: Llamadas mes a mes (mismo corte de días) ============================== */
 async function cargarLlamadasMes(filtros, desdeStr, hastaStr) {
   const periodos = periodosComparables(desdeStr, hastaStr, COMPARATIVA_PARCIAL_MESES);
+  const num = reporteNum;
   els.llamadasMesStats.innerHTML = '';
   els.llamadasMesChart.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>';
   try {
     const datos = [];
     for (const periodo of periodos) { // uno a la vez: no saturar el webhook
       const data = await callWebhook({ type: 'calls', date_from: periodo.date_from, date_to: periodo.date_to, agent_ids: filtros.agentIds }, 'barrido', { cache: true });
+      if (num !== reporteNum) return;
       const payload = extractPayload(data, 'por_creador');
       const agentes = Object.values(payload.por_creador || {});
       const salientes = agentes.reduce((n, a) => n + a.salientes, 0);
@@ -3281,8 +3298,8 @@ function deltaPuntosPastilla(actual, previo) {
   if (d === 0) return '<span class="delta na">=</span>';
   return '<span class="delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + ' pts</span>';
 }
-function pastillaTiempos(etiqueta, valor, subHtml, estado, clase) {
-  return '<div class="stat-card plain' + (clase ? ' ' + clase : '') + '"' + (estado ? ' data-estado="' + estado + '"' : '') + '>' + etiquetaEstado(estado) + '<div class="stat-label">' + etiqueta + '</div><div class="stat-value">' + valor + '</div><div class="stat-sub">' + subHtml + '</div></div>';
+function pastillaTiempos(etiqueta, valor, subHtml, estado) {
+  return '<div class="stat-card plain"' + (estado ? ' data-estado="' + estado + '"' : '') + '>' + etiquetaEstado(estado) + '<div class="stat-label">' + etiqueta + '</div><div class="stat-value">' + valor + '</div><div class="stat-sub">' + subHtml + '</div></div>';
 }
 
 function pintarPastillasTiempos() {
@@ -3304,7 +3321,7 @@ function pintarPastillasTiempos() {
     : '<span>' + estado + '</span>';
 
   els.respTimesStats.innerHTML = '<div class="stats-row">' +
-    pastillaTiempos('Entrantes', r.entrantes, subEntrantes, null, 'melon') +
+    pastillaTiempos('Entrantes', r.entrantes, subEntrantes) +
     pastillaTiempos('Promedio (horario laboral)', r.prom == null ? '—' : fmtDuracionCorta(r.prom), subProm,
       r.prom == null ? null : nivelMenor(Math.round(r.prom / 60), SEM_UMBRALES.tiempo.verde, SEM_UMBRALES.tiempo.naranja)) +
     pastillaTiempos('Atendidos en 5 min', r.pctOk == null ? '—' : fmtPct1(r.pctOk) + '%', subOk,
