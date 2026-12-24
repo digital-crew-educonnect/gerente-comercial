@@ -2666,13 +2666,6 @@ function renderMensajesWa(payload) {
   const n = v => v.toLocaleString('es-MX');
   const filas = [...(payload.por_remitente || [])].sort((a, b) => (a.agent_id ? 0 : 1) - (b.agent_id ? 0 : 1) || b.total - a.total);
   const nombre = f => f.agent_id ? nombreAgente(f.agent_id) : 'Teléfono o bot (WhatsApp Lite, sin usuario)';
-  const porConv = t.conversaciones ? (t.total / t.conversaciones).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—';
-
-  document.getElementById('waStats').innerHTML = '<div class="stats-row">' +
-    statCard('arrowUpRight', 'var(--ink-soft)', 'Mensajes salientes', n(t.total), n(t.lite) + ' por WhatsApp Lite · ' + n(t.api) + ' por API') +
-    statCard('phone', 'var(--ink-soft)', 'Teléfono o bot', n(t.sin_usuario_lite), 'WhatsApp Lite sin usuario') +
-    statCard('checkCircle', 'var(--ink-soft)', 'Conversaciones', n(t.conversaciones), porConv + ' mensajes por conversación') +
-    '</div>';
 
   renderActividadDiaria(payload);
   document.getElementById('waTabla').innerHTML = '<h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:30px 0 8px;">Mensajes de WhatsApp por remitente</h3>' + (!filas.length ? '<div class="empty">Sin mensajes de WhatsApp en este periodo.</div>' : `
@@ -2700,6 +2693,20 @@ function renderMensajesWa(payload) {
   document.getElementById('waNota').textContent = (payload.incompleto ? 'Aviso: el periodo tiene demasiados mensajes y el conteo quedó incompleto; elige un rango más corto. ' : '') + (payload.nota_metodologica || '');
 }
 
+// Las píldoras resumen un solo día: el más reciente del periodo (hoy, si el periodo lo incluye)
+function pintarResumenDelDia(d, hoy) {
+  const cont = document.getElementById('waStats');
+  if (!d) { cont.innerHTML = ''; return; }
+  const n = v => v.toLocaleString('es-MX');
+  const porConv = d.conversaciones ? (d.mensajes / d.conversaciones).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—';
+  cont.innerHTML = '<h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:14px 0 8px;">Resumen del día · ' + (d.k === hoy ? 'hoy, ' : '') + d.fecha + '</h3><div class="stats-row">' +
+    statCard('users', 'var(--ink-soft)', 'Leads contactados', n(d.leads), 'Llamados o con mensaje, sin repetir') +
+    statCard('arrowUpRight', 'var(--ink-soft)', 'Mensajes salientes', n(d.mensajes), n(d.lite) + ' por WhatsApp Lite · ' + n(d.api) + ' por API') +
+    statCard('phone', 'var(--ink-soft)', 'Teléfono o bot', d.sinUsuario == null ? '—' : n(d.sinUsuario), 'WhatsApp Lite sin usuario') +
+    statCard('checkCircle', 'var(--ink-soft)', 'Conversaciones', n(d.conversaciones), porConv + ' mensajes por conversación') +
+    '</div>';
+}
+
 // Un renglón por día con las llamadas (mismo dato del tablero de llamadas) y los mensajes de WhatsApp
 function renderActividadDiaria(payload) {
   const wa = payload.por_dia || {};
@@ -2716,13 +2723,11 @@ function renderActividadDiaria(payload) {
     const m = wa[k] || { mensajes: 0 };
     const leadsDia = new Set([...(c.lead_ids || []), ...(m.lead_ids || [])]); // llamados + escritos, sin repetir
     leadsDia.forEach(id => leadsPeriodo.add(id));
-    dias.push({ k, fecha: d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), llamadas: c.total, efectivas: c.efectivas, mensajes: m.mensajes, leads: leadsDia.size, total: c.total + m.mensajes });
+    dias.push({ k, fecha: d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), llamadas: c.total, efectivas: c.efectivas, mensajes: m.mensajes, leads: leadsDia.size, total: c.total + m.mensajes, lite: m.lite || 0, api: m.api || 0, sinUsuario: wa[k] ? m.sin_usuario_lite : 0, conversaciones: m.conversaciones || 0 });
   }
   dias.reverse(); // el día más reciente arriba
   const suma = campo => dias.reduce((x, d) => x + d[campo], 0);
-  // Misma cifra que el total de la columna "Leads contactados"
-  const pastillas = document.querySelector('#waStats .stats-row');
-  if (pastillas) pastillas.insertAdjacentHTML('afterbegin', statCard('users', 'var(--ink-soft)', 'Leads contactados', n(leadsPeriodo.size), 'Llamados o con mensaje, sin repetir'));
+  pintarResumenDelDia(dias[0], hoy);
   document.getElementById('actividadDiaria').innerHTML = '<h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:18px 0 8px;">Resumen por día</h3>' + (!dias.length ? '<div class="empty">Sin días con actividad en este periodo.</div>' : `
     <div class="table-scroll">
     <table>
