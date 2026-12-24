@@ -350,33 +350,10 @@
   .sem-link { align-self: flex-start; margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: none; border-radius: 999px; background: var(--sem-tint); color: var(--sem-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .sem-link:hover { filter: brightness(.96); }
   .sem-card.gris .sem-link { background: var(--surface-2); }
-  .resumen-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-  .resumen-grid > .panel { margin-bottom: 0; }
-  .resumen-grid { margin-bottom: 16px; }
-  .atender-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .atender-item { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 13px 14px; border: none; border-radius: var(--radius-md); background: var(--surface-2); cursor: pointer; font: inherit; color: inherit; }
-  .atender-item:hover { background: var(--surface-hover); }
-  .atender-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: var(--sem-color); background: var(--sem-tint); }
-  .atender-item.rojo { --sem-color: var(--sem-rojo); --sem-tint: rgba(180,35,24,.12); }
-  .atender-item.naranja { --sem-color: var(--sem-naranja); --sem-tint: rgba(180,83,9,.14); }
-  .atender-item.verde { --sem-color: var(--sem-verde); --sem-tint: rgba(19,122,56,.12); }
-  .atender-item.gris { --sem-color: var(--ink-faint); --sem-tint: var(--border-soft); }
-  .atender-txt { flex: 1; min-width: 0; }
-  .atender-tit { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3; }
-  .atender-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.45; margin-top: 2px; }
-  .atender-chev { color: var(--ink-faint); font-size: 20px; flex-shrink: 0; }
   .embudo-periodo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .embudo-periodo-head .ver-detalle { background: none; border: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft); cursor: pointer; white-space: nowrap; padding: 4px 0; }
   .embudo-periodo-head .ver-detalle:hover { color: var(--ink); text-decoration: underline; }
   .info-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 6px; border: 1px solid var(--ink-faint); border-radius: 50%; font-size: 10px; font-weight: 700; color: var(--ink-faint); cursor: help; vertical-align: middle; }
-  .fun-fila { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 12px 0; }
-  .fun-nom { font-size: 14px; color: var(--ink-soft); }
-  .fun-barra { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .fun-barra .fun-fill { height: 40px; border-radius: 8px; background: var(--ink); flex-shrink: 0; min-width: 6px; }
-  .fun-fila.ganado .fun-fill { background: var(--sem-verde); }
-  .fun-fila.leads .fun-fill { background: var(--ink); }
-  .fun-n { font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--ink); }
-  .fun-pct { font-size: 13px; color: var(--ink-soft); text-align: right; white-space: nowrap; }
   .fun-pct b { color: var(--ink); font-weight: 600; }
   @media (max-width: 1000px) { .semaforo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 900px) { .stats-row.cinco { grid-template-columns: repeat(2, 1fr); } .resumen-grid { grid-template-columns: 1fr; } }
@@ -652,6 +629,82 @@
   .stat-card[style*="c-positive"] .stat-icon, .stat-card[style*="c-loss"] .stat-icon { background: rgba(255,255,255,.18); }
   .stat-card[style*="c-positive"] .stat-icon svg, .stat-card[style*="c-loss"] .stat-icon svg { stroke: #fff; }
   .stats-row > .stat-card.plain:first-child .delta { background: #fff; }
+  /* Inversión publicitaria: tarjeta vertical (proporción 318 x 560 de la referencia) */
+  .inv-fila { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+  .inv-col { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .inv-card { width: 100%; max-width: 372px; min-height: 655px; align-self: flex-start; display: flex; flex-direction: column; padding: 22px; border-radius: 30px; background: #dfe0e3; border: 1px solid rgba(255,255,255,.7); color: #111214; }
+  .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  #resultsRow .inv-card .inv-titulo { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+  .inv-sub { margin: 2px 0 0; font-size: 14px; color: #7a7c83; }
+  .inv-muestra { font-family: var(--mono, ui-monospace, monospace); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(17,18,20,.22); color: #5d5f66; }
+  .inv-total { display: flex; align-items: baseline; gap: 10px; margin-top: 20px; font-family: var(--display); font-size: 62px; font-weight: 500; letter-spacing: -.045em; line-height: 1; }
+  .inv-total small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: #7a7c83; }
+  .inv-nota { margin: 8px 0 0; font-size: 13.5px; color: #7a7c83; }
+  .inv-seccion { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 28px; }
+  .inv-seccion h3 { margin: 0; font-size: 13px; font-weight: 400; color: #5d5f66; }
+  .inv-chip { flex-shrink: 0; font-family: var(--mono, ui-monospace, monospace); font-size: 11px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.7); color: #5d5f66; }
+  .inv-barras { display: flex; justify-content: space-between; margin-top: 16px; }
+  .inv-barra { display: flex; flex-direction: column; align-items: center; gap: 9px; width: 40px; }
+  .inv-riel { position: relative; width: 100%; height: 165px; border-radius: 999px; background: rgba(255,255,255,.45); overflow: hidden; }
+  .inv-fill { position: absolute; left: 0; right: 0; bottom: 0; min-height: 40px; border-radius: 999px; background: #fff; }
+  .inv-barra.actual .inv-fill { background: #222326; }
+  .inv-mes { font-family: var(--mono, ui-monospace, monospace); font-size: 11.5px; color: #7a7c83; text-transform: capitalize; }
+  .inv-barra.actual .inv-mes { color: #111214; font-weight: 600; }
+  .inv-h3 { margin: 22px 0 10px; font-size: 14px; font-weight: 600; }
+  .inv-apilada { display: flex; gap: 4px; height: 11px; }
+  .inv-apilada span { border-radius: 999px; }
+  .inv-lista { list-style: none; margin: 10px 0 0; padding: 0; }
+  .inv-lista li { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 14px; border-top: 1px solid rgba(17,18,20,.09); }
+  .inv-lista li:first-child { border-top: 0; }
+  .inv-lista i { width: 8px; height: 8px; border-radius: 50%; }
+  .inv-lista span { flex: 1; color: #3d3f45; }
+  .inv-lista b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .inv-lista em { width: 38px; text-align: right; font-style: normal; font-size: 12.5px; color: #7a7c83; }
+  /* Venta en frío / cruzada: tarjeta blanca con anillo, al costado de la inversión */
+  .meta-card { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border-radius: 24px; background: #fff; color: #111214; }
+  .meta-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%; }
+  #resultsRow .meta-card .meta-titulo { margin: 0; font-size: 21px; font-weight: 500; letter-spacing: -.015em; line-height: 1.25; }
+  .meta-sub { margin: 4px 0 0; font-size: 13.5px; color: #7a7c83; }
+  .meta-ir { flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; font-size: 19px; line-height: 1; color: #111214; cursor: pointer; }
+  .meta-ir:hover { background: #eef0f2; }
+  .meta-cuerpo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; width: 100%; margin: 22px 0 18px; }
+  .meta-anillo { position: relative; width: 208px; max-width: 100%; margin: 0 auto; }
+  .meta-anillo svg { display: block; width: 100%; height: auto; }
+  .meta-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .meta-centro b { font-family: var(--display); font-size: 46px; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+  .meta-centro small { font-size: 22px; letter-spacing: 0; margin-left: 1px; }
+  .meta-centro span { margin-top: 6px; font-size: 13px; color: #7a7c83; }
+  .meta-lista { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .meta-lista li { display: grid; grid-template-columns: 16px auto; column-gap: 6px; }
+  .meta-lista li::before { content: '✓'; grid-row: span 2; font-size: 13px; color: #111214; }
+  .meta-lista span { font-size: 13px; color: #7a7c83; }
+  .meta-lista b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Meta cumplida del mes: fondo de manchas de color detrás de un cristal esmerilado */
+  .logro-card { position: relative; isolation: isolate; overflow: hidden; flex: 1; min-height: 265px; display: flex; flex-direction: column; padding: 26px 28px 24px; border-radius: 24px; color: #fff; background: linear-gradient(178deg, #6c87a1 0%, #75728c 42%, #4b2c3a 76%, #231a22 100%); }
+  .logro-fondo { position: absolute; inset: 0; z-index: -3; }
+  .logro-fondo i { position: absolute; display: block; border-radius: 50%; filter: blur(38px); }
+  .logro-fondo i:nth-child(1) { width: 42%; height: 70%; left: 4%; bottom: -28%; background: #ff5a2e; }
+  .logro-fondo i:nth-child(2) { width: 30%; height: 62%; left: 38%; top: 30%; background: #c23a57; }
+  .logro-fondo i:nth-child(3) { width: 46%; height: 72%; right: -10%; top: -34%; background: #b7cbdc; opacity: .75; }
+  .logro-fondo i:nth-child(4) { width: 34%; height: 58%; right: 6%; bottom: -26%; background: #f3c6b3; opacity: .7; }
+  .logro-card::before { content: ''; position: absolute; inset: 9px; z-index: -2; border-radius: 17px; background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 55%, rgba(255,255,255,.09)); border: 1px solid rgba(255,255,255,.30); box-shadow: inset 0 1px 0 rgba(255,255,255,.28); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); }
+  .logro-card::after { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .22; mix-blend-mode: overlay; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+  .logro-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  #resultsRow .logro-card .logro-titulo { margin: 0; color: #fff; font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+  .logro-sub { margin: 3px 0 0; font-size: 13px; color: rgba(255,255,255,.82); }
+  .logro-ir { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; }
+  .logro-ir:hover { background: rgba(255,255,255,.30); }
+  .logro-monto { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 8px; margin: auto 0; padding: 14px 0; }
+  .logro-monto b { font-family: var(--display); font-size: clamp(50px, 6.4vw, 80px); font-weight: 500; letter-spacing: -.045em; line-height: 1; text-shadow: 0 2px 18px rgba(20,12,20,.22); }
+  .logro-chip { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.30); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; }
+  .logro-barra { display: flex; gap: 6px; height: 9px; }
+  .logro-barra span { border-radius: 999px; min-width: 9px; }
+  .logro-barra .hecho { background: #fff; }
+  .logro-barra .falta { background: #ff7a4d; }
+  .logro-barra .resto { background: rgba(255,255,255,.30); }
+  .logro-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 13px 0 0; padding: 0; font-size: 13px; color: rgba(255,255,255,.92); }
+  .logro-leyenda li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #fff; }
+  .logro-leyenda li.falta::before { background: #ff7a4d; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); }
   /* Conversión dentro del embudo: cuatro tarjetas, en una fila o en dos de dos */
   @media (min-width: 641px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1000px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -678,9 +731,6 @@
   .sem-link, .sem-card.gris .sem-link { background: rgba(255,255,255,.95); color: var(--ink); font-weight: 500; }
 
   /* ---------- Listas tipo píldora ---------- */
-  .atender-item { border-radius: 999px; padding: 10px 18px 10px 10px; }
-  .atender-item:hover { background: #fff; }
-  .atender-ico { width: 42px; height: 42px; border-radius: 50%; background: var(--dark); color: #fff; }
   .atender-item.rojo .atender-ico { background: #d8301f; }
   .atender-item.naranja .atender-ico { background: #b45309; }
   .atender-item.verde .atender-ico { background: #137a38; }
@@ -689,7 +739,6 @@
   /* ---------- Barras tipo cápsula ---------- */
   .fun-barra .fun-fill, .sem-bar .track, .sem-bar .fill { border-radius: 999px; }
   .fun-barra .fun-fill, .fun-fila.leads .fun-fill { height: 34px; background: var(--dark); }
-  .fun-fila.ganado .fun-fill { background: linear-gradient(90deg, #0c9668, #22c993); }
   .sem-bar .track { background: var(--surface-2); height: 16px; }
   .sem-bar .fill { background: var(--dark); }
   .sem-bar.cero .fill { background: linear-gradient(90deg, #e0313a, #ff6b6f); }
@@ -753,8 +802,6 @@
   #resultsRow :is(.resumen-grid, .calif-row) .panel h2 { font-size: 26px; letter-spacing: -.035em; }
   #resultsRow .panel-sub { margin-top: 8px; }
   #resultsRow .panel .embudo-periodo-head h2 { font-size: 24px; }
-  #embudoPeriodoTitulo { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
-  #embudoPeriodoTitulo > span:not(.info-tip) { order: 2; flex-basis: 100%; font-size: 14px; letter-spacing: 0; margin-top: 4px; }
   button#btnGenerar { white-space: nowrap; }
   #resultsRow .panel-head { margin-bottom: 14px; }
   #resultsRow .panel-head:has(+ details.info) { margin-bottom: 0; }
@@ -943,23 +990,42 @@
       <p class="help">Cada semáforo toma su cifra del tablero correspondiente de las otras pestañas. Leads recibidos: leads de campañas contra la meta de 250 al mes, ajustada a los días del periodo. Verde: 90% de la meta o más; naranja: de 70% a menos de 90%; rojo: menos de 70%. Tiempos de respuesta: promedio en horario laboral de los leads entrantes; verde hasta 15 min, naranja de 16 a 30 min, rojo 31 min o más. Leads atendidos en los primeros 5 minutos: porcentaje de los leads entrantes cuya primera atención llegó dentro de los primeros 5 minutos hábiles (el mismo "En 5 min" de Tiempos de respuesta); verde 90% o más, naranja de 70% a 89%, rojo menos de 70%. Volumen de llamadas: total de llamadas del periodo; verde 900 o más, naranja de 800 a 899, rojo menos de 800. Número de seguimientos: promedio de seguimientos (mensajes o llamadas en días distintos) por lead evaluado en el tablero Seguimiento en la primera semana; verde 5 o más, naranja 4 (hasta 4.9), rojo menos de 4. Las metas y los umbrales de llamadas son mensuales: si el periodo no es un mes completo se ajustan proporcionalmente a los días elegidos.</p>
       <div class="semaforo-grid" id="semaforoGrid"></div>
     </div>
-    <div class="resumen-grid">
-      <div class="panel" id="atenderPanel">
-        <div class="panel-head">
-          <div class="panel-icon" id="iconAtender"></div>
-          <div class="panel-title"><h2>Para atender</h2><p class="panel-sub">Lo que pide acción en este periodo</p></div>
+    <div class="inv-fila">
+      <article class="inv-card" id="inversionCard" aria-label="Inversión publicitaria">
+        <header class="inv-head">
+          <div><h2 class="inv-titulo">Inversión publicitaria</h2><p class="inv-sub">del mes</p></div>
+          <span class="inv-muestra">Muestra</span>
+        </header>
+        <div class="inv-total"><span id="invTotal"></span><small>MXN</small></div>
+        <p class="inv-nota" id="invNota"></p>
+        <div class="inv-seccion"><h3>Inversión publicitaria · últimos 6 meses</h3><span class="inv-chip" id="invMax"></span></div>
+        <div class="inv-barras" id="invBarras"></div>
+        <h3 class="inv-h3">Por embudo</h3>
+        <div class="inv-apilada" id="invApilada"></div>
+        <ul class="inv-lista" id="invLista"></ul>
+      </article>
+      <div class="inv-col">
+      <article class="meta-card" id="ventaFriaCard" aria-label="Venta en frío y venta cruzada">
+        <header class="meta-head">
+          <div><h2 class="meta-titulo">Venta en frío / Venta cruzada</h2><p class="meta-sub" id="ventaFriaSub"></p></div>
+          <button type="button" class="meta-ir" data-ir-tab="ventas" data-ir-panel="tab-ventas" aria-label="Ir a la pestaña Ventas" title="Ir a Ventas">↗</button>
+        </header>
+        <div class="meta-cuerpo">
+          <div class="meta-anillo" id="ventaFriaAnillo"></div>
+          <ul class="meta-lista" id="ventaFriaLista"></ul>
         </div>
-        <div class="atender-lista" id="atenderLista"></div>
-      </div>
-      <div class="panel" id="embudoPeriodoPanel">
-        <div class="embudo-periodo-head">
-          <div class="panel-head" style="margin-bottom:0">
-            <div class="panel-icon" id="iconEmbudoPeriodo"></div>
-            <div class="panel-title"><h2 id="embudoPeriodoTitulo">Embudo del periodo</h2><p class="panel-sub" id="embudoPeriodoSub"></p></div>
-          </div>
-          <button type="button" class="ver-detalle" id="embudoVerDetalle">Ver detalle →</button>
-        </div>
-        <div id="embudoPeriodoBars"></div>
+        <span class="inv-muestra">Muestra</span>
+      </article>
+      <article class="logro-card" id="metaMesCard" aria-label="Meta cumplida del mes">
+        <div class="logro-fondo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <header class="logro-head">
+          <div><h2 class="logro-titulo">Meta cumplida del mes</h2><p class="logro-sub" id="metaMesSub"></p></div>
+          <button type="button" class="logro-ir" data-ir-tab="ventas" data-ir-panel="tab-ventas" aria-label="Ir a la pestaña Ventas" title="Ir a Ventas">↗</button>
+        </header>
+        <div class="logro-monto"><b id="metaMesMonto">—</b><span class="logro-chip" id="metaMesPct" hidden></span></div>
+        <div class="logro-barra" id="metaMesBarra"><span class="resto" style="flex:1"></span></div>
+        <ul class="logro-leyenda" id="metaMesLeyenda"></ul>
+      </article>
       </div>
     </div>
     <div class="panel" id="resumenConversionPanel">
@@ -1295,10 +1361,6 @@ const els = {
   respTimesPanel: document.getElementById('respTimesPanel'),
   respTimesStats: document.getElementById('respTimesStats'),
   semaforoGrid: document.getElementById('semaforoGrid'),
-  atenderLista: document.getElementById('atenderLista'),
-  embudoPeriodoTitulo: document.getElementById('embudoPeriodoTitulo'),
-  embudoPeriodoSub: document.getElementById('embudoPeriodoSub'),
-  embudoPeriodoBars: document.getElementById('embudoPeriodoBars'),
   semanaStats: document.getElementById('semanaStats'),
   semanaGrid: document.getElementById('semanaGrid'),
   semanaBars: document.getElementById('semanaBars'),
@@ -1765,8 +1827,10 @@ async function cargarGanados(filtros, desde, hasta) {
     const payloadG = extractPayload(data, 'por_embudo');
     renderGanados(payloadG);
     resumenDato('ganados', payloadG);
+    await cargarMetaMes(filtros, desde, hasta, payloadG);
   } catch (err) {
     resumenDato('ganados', { error: true });
+    resumenDato('metaMes', { error: true });
     els.ganadosTable.innerHTML = '<div class="empty">No se pudo cargar ganados: ' + err.message + '</div>';
     console.error(err);
   }
@@ -3788,100 +3852,115 @@ function pintarSemaforo() {
   els.semaforoGrid.innerHTML = tarjetas.join('');
 }
 
-function sumaPerf(payload) {
-  const emb = Object.values((payload && payload.por_embudo) || {});
-  return emb.reduce((a, e) => ({
-    total: a.total + (e.total || 0), efectivo: a.efectivo + (e.efectivo || 0), cotizacion: a.cotizacion + (e.cotizacion || 0),
-    calificado: a.calificado + (e.calificado || 0), ganado: a.ganado + (e.ganado || 0), monto: a.monto + (e.monto_ganado || 0),
-  }), { total: 0, efectivo: 0, cotizacion: 0, calificado: 0, ganado: 0, monto: 0 });
-}
-function pintarParaAtender() {
-  const items = [];
-  const cargando = (titulo, tab, panel) => items.push({ nivel: 'gris', ico: '…', tit: titulo, sub: 'Cargando…', tab, panel });
-
-  // 1) Leads entrantes sin atención (meta de respuesta vencida y ningún mensaje/llamada de un asesor)
-  if (!RES.resp) cargando('Leads entrantes sin atención', 'ejecucion', 'respTimesPanel');
-  else {
-    const fuera = Array.isArray(RES.resp.leads_fuera_de_meta) ? RES.resp.leads_fuera_de_meta : [];
-    const sin = fuera.filter(l => l.estado === 'sin_atender').length;
-    items.push({
-      nivel: sin ? 'rojo' : 'verde', ico: sin ? '!' : '✓',
-      tit: sin ? nMx(sin) + (sin === 1 ? ' lead entrante sin atención' : ' leads entrantes sin atención') : 'Todos los leads entrantes tienen atención',
-      sub: sin ? 'Sin mensaje saliente de un asesor y con la meta de respuesta vencida' : 'Ningún lead entrante sigue sin respuesta con la meta vencida',
-      tab: 'ejecucion', panel: 'respTimesFueraMeta',
-    });
-    // 3) atendidos después de 5 min
-    const tarde = fuera.filter(l => l.estado === 'tarde').length;
-    const rt = resumenTiempos(RES.resp);
-    items.push({
-      nivel: tarde ? 'naranja' : 'verde', ico: tarde ? '!' : '✓',
-      tit: tarde ? nMx(tarde) + (tarde === 1 ? ' lead atendido después de 5 min' : ' leads atendidos después de 5 min') : 'Todos los leads se atendieron en 5 min',
-      sub: rt.prom == null ? '—' : 'Promedio en horario: ' + fmtDuracionTabla(rt.prom),
-      tab: 'ejecucion', panel: 'respTimesFueraMeta',
-    });
-  }
-  // 2) leads sin seguimiento en su primera semana (se coloca en 2.º lugar)
-  const sm = RES.semana;
-  let itemSemana;
-  if (!sm) itemSemana = { nivel: 'gris', ico: '…', tit: 'Leads sin seguimiento', sub: 'Cargando…', tab: 'ejecucion', panel: 'semanaPanel' };
-  else if (sm.error) itemSemana = { nivel: 'gris', ico: '…', tit: 'Leads sin seguimiento', sub: 'No se pudo cargar.', tab: 'ejecucion', panel: 'semanaPanel' };
-  else {
-    const r = sm.resumen || {};
-    const n = r.sin_seguimiento || 0, ev = r.evaluados || 0, vd = sm.ventana_dias || 10;
-    const p = ev ? (n / ev) * 100 : 0;
-    itemSemana = {
-      nivel: !n ? 'verde' : (p >= 25 ? 'rojo' : 'naranja'), ico: n ? '!' : '✓',
-      tit: n ? nMx(n) + (n === 1 ? ' lead sin seguimiento en sus primeros ' : ' leads sin seguimiento en sus primeros ') + vd + ' días hábiles' : 'Todos los leads tuvieron seguimiento',
-      sub: ev ? (n ? 'Recibieron el primer mensaje y nadie les volvió a escribir ni llamar en ' + vd + ' días hábiles (' + fmtPct1(p) + '% de ' + nMx(ev) + ' evaluados)' : nMx(ev) + ' leads evaluados con al menos un seguimiento') : 'Sin leads evaluados en este periodo',
-      tab: 'ejecucion', panel: 'semanaPanel',
-    };
-  }
-  // orden final: sin atención, sin seguimiento, atendidos tarde, ventas
-  const ordenado = [];
-  if (items.length >= 2) ordenado.push(items[0], itemSemana, items[1]); else ordenado.push(items[0], itemSemana);
-
-  // 4) ventas cerradas
-  const g = RES.ganados;
-  if (!g) ordenado.push({ nivel: 'gris', ico: '…', tit: 'Ventas cerradas en el periodo', sub: 'Cargando…', tab: 'ventas', panel: 'tab-ventas' });
-  else if (g.error) ordenado.push({ nivel: 'gris', ico: '…', tit: 'Ventas cerradas en el periodo', sub: 'No se pudo cargar.', tab: 'ventas', panel: 'tab-ventas' });
-  else {
-    const emb = Object.values(g.por_embudo || {});
-    const n = emb.reduce((x, e) => x + (e.ganado || 0), 0), monto = emb.reduce((x, e) => x + (e.monto_ganado || 0), 0);
-    ordenado.push({
-      nivel: n ? 'verde' : 'gris', ico: n ? '✓' : '–',
-      tit: nMx(n) + (n === 1 ? ' venta cerrada en el periodo' : ' ventas cerradas en el periodo'),
-      sub: n ? '$' + nMx(monto) + ' · ticket promedio $' + nMx(monto / n) : 'Sin ventas cerradas en este periodo',
-      tab: 'ventas', panel: 'tab-ventas',
-    });
-  }
-  els.atenderLista.innerHTML = ordenado.map((it, i) =>
-    '<button type="button" class="atender-item ' + it.nivel + '" data-ir-tab="' + it.tab + '" data-ir-panel="' + it.panel + '">' +
-    '<span class="atender-ico" aria-hidden="true">' + it.ico + '</span>' +
-    '<span class="atender-txt"><span class="atender-tit">' + it.tit + '</span><span class="atender-sub" style="display:block">' + it.sub + '</span></span>' +
-    '<span class="atender-chev" aria-hidden="true">›</span></button>').join('');
-}
-
-function pintarEmbudoPeriodo() {
-  const rango = RES.desde ? (RES.desde === RES.hasta ? rangoCortoSinAnio(RES.desde, RES.hasta) : rangoCortoSinAnio(RES.desde, RES.desde).split(' ').join(' ') + ' – ' + rangoCortoSinAnio(RES.hasta, RES.hasta)) : '';
-  els.embudoPeriodoTitulo.innerHTML = 'Embudo del periodo <span style="font-weight:400;color:var(--ink-soft)">· ' + rango + '</span><span class="info-tip" title="Cada barra cuenta los leads que llegaron a esa etapa o más adelante. Es la misma cifra de la tabla Conversión dentro del embudo.">i</span>';
-  els.embudoPeriodoSub.textContent = RES.filterBy === 'created_at' ? 'Leads creados en el periodo · etapa más avanzada alcanzada' : 'Leads cerrados en el periodo · etapa más avanzada alcanzada';
-  if (!RES.perf) { els.embudoPeriodoBars.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>'; return; }
-  const t = sumaPerf(RES.perf);
-  if (!t.total) { els.embudoPeriodoBars.innerHTML = '<div class="empty">Sin leads en este periodo con estos filtros.</div>'; return; }
-  const filas = [
-    { cls: 'leads', nom: 'Leads', n: t.total, nota: 'todos los embudos' },
-    { cls: '', nom: 'Efectivo', n: t.efectivo },
-    { cls: '', nom: 'Cotización', n: t.cotizacion },
-    { cls: '', nom: 'Calificado', n: t.calificado },
-    { cls: 'ganado', nom: 'Ganados', n: t.ganado },
-  ];
-  els.embudoPeriodoBars.innerHTML = filas.map(f => {
-    const w = Math.max(f.n ? 1.5 : 0, (f.n / t.total) * 100);
-    const pctTxt = f.nota ? f.nota : '<b>' + fmtPct1((f.n / t.total) * 100) + '%</b> del total';
-    return '<div class="fun-fila ' + f.cls + '"><span class="fun-nom">' + f.nom + '</span>' +
-      '<span class="fun-barra"><span class="fun-fill" style="width:calc(' + w + '% - 52px)"></span><span class="fun-n">' + nMx(f.n) + '</span></span>' +
-      '<span class="fun-pct">' + pctTxt + '</span></div>';
+/* ---- Inversión publicitaria (Resumen). CIFRAS DE MUESTRA: falta conectar la fuente real ---- */
+const INVERSION_MUESTRA = {
+  presupuesto: 50000,
+  meses: [31200, 42800, 38500, 46000, 29400, 38400], // los 6 meses que terminan en el actual
+  embudos: [ // desglose del mes actual
+    { nombre: 'Web', monto: 18900, color: '#17181b' },
+    { nombre: 'Campañas', monto: 12700, color: '#ffffff' },
+    { nombre: 'Talleres', monto: 6800, color: '#ff5a1f' },
+  ],
+};
+function pintarInversion() {
+  const d = INVERSION_MUESTRA, hoy = new Date();
+  const pesos = v => '$' + v.toLocaleString('es-MX');
+  const miles = v => '$' + (v / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + 'K';
+  const total = d.meses[d.meses.length - 1], max = Math.max(...d.meses);
+  document.getElementById('invTotal').textContent = miles(total);
+  document.getElementById('invNota').textContent = pesos(total) + ' de ' + pesos(d.presupuesto) + ' de presupuesto';
+  document.getElementById('invMax').textContent = 'máx ' + miles(max);
+  document.getElementById('invBarras').innerHTML = d.meses.map((v, i) => {
+    const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - (d.meses.length - 1 - i), 1);
+    const mes = fecha.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '');
+    const actual = i === d.meses.length - 1;
+    return '<div class="inv-barra' + (actual ? ' actual' : '') + '" title="' + mes + ' ' + fecha.getFullYear() + ': ' + pesos(v) + ' (muestra)">' +
+      '<span class="inv-riel"><span class="inv-fill" style="height:' + (v / (max * 1.2)) * 100 + '%"></span></span>' +
+      '<span class="inv-mes">' + mes + '</span></div>';
   }).join('');
+  const suma = d.embudos.reduce((a, e) => a + e.monto, 0);
+  document.getElementById('invApilada').innerHTML = d.embudos.map(e => '<span style="flex:' + e.monto + ';background:' + e.color + '"></span>').join('');
+  document.getElementById('invLista').innerHTML = d.embudos.map(e =>
+    '<li><i style="background:' + e.color + '"></i><span>' + e.nombre + '</span><b>' + pesos(e.monto) + '</b><em>' + Math.round(e.monto / suma * 100) + '%</em></li>').join('');
+}
+pintarInversion();
+
+/* ---- Venta en frío / venta cruzada (Resumen). CIFRAS DE MUESTRA: falta conectar la fuente real ---- */
+const VENTA_FRIA_MUESTRA = { meta: 40000, vendido: 35000 }; // el círculo se llena al llegar a la meta
+function pintarVentaFria() {
+  const { meta, vendido } = VENTA_FRIA_MUESTRA;
+  const pesos = v => '$' + v.toLocaleString('es-MX');
+  const pct = (vendido / meta) * 100, lleno = Math.min(pct, 100);
+  const pctTxt = pct.toLocaleString('es-MX', { maximumFractionDigits: 1 });
+  const r = 84, largo = 2 * Math.PI * r, arco = largo * lleno / 100;
+  // lo que falta va punteado: un punto cada 7 px, solo en el tramo sin llenar
+  let puntos = '';
+  for (let d = arco + 12; d < largo - 8; d += 7) {
+    const a = d / r - Math.PI / 2;
+    puntos += '<circle cx="' + (100 + r * Math.cos(a)).toFixed(1) + '" cy="' + (100 + r * Math.sin(a)).toFixed(1) + '" r="1.6" fill="#b9bbc1"/>';
+  }
+  document.getElementById('ventaFriaAnillo').innerHTML =
+    '<svg viewBox="0 0 200 200" role="img" aria-label="' + pctTxt + '% de la meta">' + puntos +
+    '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#ea4a22" stroke-width="9"' + (lleno < 100 ? ' stroke-linecap="round"' : '') +
+    ' stroke-dasharray="' + arco + ' ' + largo + '" transform="rotate(-90 100 100)"' + (lleno ? '' : ' opacity="0"') + '/></svg>' +
+    '<div class="meta-centro"><b>' + pctTxt + '<small>%</small></b><span>de la meta</span></div>';
+  document.getElementById('ventaFriaSub').textContent = 'Meta del mes · ' + pesos(meta);
+  document.getElementById('ventaFriaLista').innerHTML =
+    '<li><span>Vendido</span><b>' + pesos(vendido) + '</b></li>' +
+    '<li><span>' + (vendido >= meta ? 'Arriba de la meta' : 'Falta') + '</span><b>' + pesos(Math.abs(meta - vendido)) + '</b></li>' +
+    '<li><span>Meta</span><b>' + pesos(meta) + '</b></li>';
+}
+pintarVentaFria();
+
+/* ---- Meta cumplida del mes (Resumen): ventas ganadas del mes contra la meta mensual. Datos reales ---- */
+// El mes calendario donde termina el periodo elegido; si es el mes en curso, hasta hoy.
+function mesDelFinal(hasta) {
+  const [y, m] = hasta.split('-').map(Number);
+  const hoy = fmt(new Date()), fin = fmt(new Date(y, m, 0));
+  return { desde: fmt(new Date(y, m - 1, 1)), hasta: fin > hoy ? hoy : fin };
+}
+async function cargarMetaMes(filtros, desde, hasta, delPeriodo) {
+  const mes = mesDelFinal(hasta), num = reporteNum;
+  try {
+    let payload = delPeriodo; // si el periodo elegido ya es ese mes, no se vuelve a consultar
+    if (desde !== mes.desde || hasta !== mes.hasta) {
+      const data = await callWebhook({
+        type: 'leads', view: 'performance', date_from: mes.desde, date_to: mes.hasta, filter_by: 'closed_at',
+        pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: filtros.tagIds,
+      });
+      payload = extractPayload(data, 'por_embudo');
+    }
+    if (num !== reporteNum) return;
+    const emb = Object.values(payload.por_embudo || {});
+    resumenDato('metaMes', { ...mes, ventas: emb.reduce((a, e) => a + (e.ganado || 0), 0), monto: emb.reduce((a, e) => a + (e.monto_ganado || 0), 0) });
+  } catch (err) {
+    if (num === reporteNum) resumenDato('metaMes', { error: true });
+    console.error(err);
+  }
+}
+function pintarMetaMes() {
+  const m = RES.metaMes, el = id => document.getElementById(id);
+  const pesos = v => '$' + nMx(v);
+  if (!m || m.error) {
+    el('metaMesSub').textContent = m ? 'No se pudo cargar' : 'Cargando…';
+    el('metaMesMonto').textContent = '—';
+    el('metaMesPct').hidden = true;
+    el('metaMesBarra').innerHTML = '<span class="resto" style="flex:1"></span>';
+    el('metaMesLeyenda').innerHTML = '';
+    return;
+  }
+  const [y, mes] = m.desde.split('-').map(Number);
+  const nombre = new Date(y, mes - 1, 1).toLocaleDateString('es-MX', { month: 'long' });
+  const hecho = Math.min(m.monto / META_VENTAS_MENSUAL, 1);
+  el('metaMesSub').textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1) + ' ' + y + ' · meta ' + pesos(META_VENTAS_MENSUAL);
+  el('metaMesMonto').textContent = pesos(m.monto);
+  el('metaMesPct').textContent = fmtPct1(m.monto / META_VENTAS_MENSUAL * 100) + '% de la meta';
+  el('metaMesPct').hidden = false;
+  el('metaMesBarra').innerHTML = [['hecho', hecho], ['falta', 1 - hecho]]
+    .filter(x => x[1] > 0.001).map(x => '<span class="' + x[0] + '" style="flex:' + x[1] + '"></span>').join('');
+  el('metaMesLeyenda').innerHTML =
+    '<li class="hecho">' + nMx(m.ventas) + (m.ventas === 1 ? ' venta' : ' ventas') + '</li>' +
+    '<li class="falta">' + (m.monto >= META_VENTAS_MENSUAL ? 'Meta superada' : pesos(META_VENTAS_MENSUAL - m.monto) + ' faltan') + '</li>';
 }
 
 // Conversión dentro del embudo: es el mismo tablero de Ejecución comercial, se copia ya pintado para no repetir el cálculo.
@@ -3895,17 +3974,14 @@ function pintarConversionResumen() {
 
 function pintarResumen() {
   if (!els.semaforoGrid) return;
-  if (!RES.desde) { document.getElementById('resumenConvStats').innerHTML = ''; document.getElementById('resumenConvTable').innerHTML = ''; els.semaforoGrid.innerHTML = ''; els.atenderLista.innerHTML = ''; els.embudoPeriodoBars.innerHTML = ''; return; }
-  pintarSemaforo(); pintarParaAtender(); pintarEmbudoPeriodo(); pintarConversionResumen();
+  if (!RES.desde) { document.getElementById('resumenConvStats').innerHTML = ''; document.getElementById('resumenConvTable').innerHTML = ''; els.semaforoGrid.innerHTML = ''; return; }
+  pintarSemaforo(); pintarMetaMes(); pintarConversionResumen();
 }
 document.getElementById('tab-resumen').addEventListener('click', e => {
   const b = e.target.closest('[data-ir-tab]');
   if (b) irATablero(b.dataset.irTab, b.dataset.irPanel);
 });
-document.getElementById('embudoVerDetalle').addEventListener('click', () => irATablero('ejecucion', 'iconDesempeno'));
 paintIcon('iconSemaforo', 'target', 'var(--ink-soft)');
-paintIcon('iconAtender', 'zap', 'var(--ink-soft)');
-paintIcon('iconEmbudoPeriodo', 'barChart', 'var(--ink-soft)');
 paintIcon('iconResumenConv', 'layers', 'var(--ink-soft)');
 
 
