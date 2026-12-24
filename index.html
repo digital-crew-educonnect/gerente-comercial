@@ -782,10 +782,11 @@
   .stats-row > .stat-card.stat-card[data-estado="rojo"] { background: var(--grad-rojo); }
   .stats-row > .stat-card.plain[data-estado] { padding-top: 42px; }
   .stats-row > .stat-card.stat-card[data-estado]:has(.stat-sub) { padding-top: 40px; }
-  /* Productividad tiene 8 cifras: 4 por renglón para que no se aplasten */
-  #callsStats .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @media (max-width: 900px) { #callsStats .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 480px) { #callsStats .stats-row { grid-template-columns: 1fr; } }
+  /* Productividad, 8 cifras: arriba meta, salientes y entrantes; abajo el resto (3 y 2, sin huecos) */
+  #callsStats .stats-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #callsStats .stats-row > .stat-card { grid-column: span 2; }
+  #callsStats .stats-row > .stat-card:nth-child(n+7) { grid-column: span 3; }
+  @media (max-width: 640px) { #callsStats .stats-row > .stat-card.stat-card { grid-column: 1 / -1; } }
   .stat-card[data-estado] :is(.stat-label, .stat-value, .stat-sub, .sub-line) { color: #fff; }
   .stat-card[data-estado] .stat-icon { background: rgba(255,255,255,.18); }
   .stat-card[data-estado] .stat-icon svg { stroke: #fff; }
@@ -2641,12 +2642,12 @@ function renderLlamadas(payload) {
   const estadoLlamadas = nivelMayor(totales.total, metaLlamadas, Math.round(SEM_UMBRALES.llamadas.naranja * mesesPeriodo));
 
   els.callsStats.innerHTML = '<div class="stats-row">' +
-    statCard('users', 'var(--ink-soft)', 'Asesores', agentes.length, 'Activos en el periodo') +
-    statCard('phone', 'var(--ink-soft)', 'Llamadas por lead', payload.llamadas_por_lead == null ? '—' : payload.llamadas_por_lead.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), payload.llamadas_por_lead == null ? 'Sin llamadas a leads' : payload.salientes_a_leads.toLocaleString('es-MX') + ' salientes a ' + payload.leads_llamados.toLocaleString('es-MX') + ' leads distintos') +
-    statCard('checkCircle', 'var(--ink-soft)', 'Contacto efectivo', pctEfectivo + '%', totales.efectivas + ' de ' + totales.salientes + ' salientes contestadas') +
     statCard('target', 'var(--ink-soft)', 'Meta de llamadas', pctMetaLlamadas + '%', totales.total + ' de ' + metaLlamadas + ' llamadas del periodo', estadoLlamadas) +
     statCard('arrowUpRight', 'var(--ink-soft)', 'Salientes', totales.salientes) +
     statCard('arrowDownLeft', 'var(--ink-soft)', 'Entrantes', totales.entrantes) +
+    statCard('users', 'var(--ink-soft)', 'Asesores', agentes.length, 'Activos en el periodo') +
+    statCard('phone', 'var(--ink-soft)', 'Llamadas por lead', payload.llamadas_por_lead == null ? '—' : payload.llamadas_por_lead.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), payload.llamadas_por_lead == null ? 'Sin llamadas a leads' : payload.salientes_a_leads.toLocaleString('es-MX') + ' salientes a ' + payload.leads_llamados.toLocaleString('es-MX') + ' leads distintos') +
+    statCard('checkCircle', 'var(--ink-soft)', 'Contacto efectivo', pctEfectivo + '%', totales.efectivas + ' de ' + totales.salientes + ' salientes contestadas') +
     statCard('clock', 'var(--ink-soft)', 'Tiempo total', fmtDuracion(totales.duracion_segundos)) +
     statCard('phone', 'var(--ink-soft)', 'Prom. por llamada efectiva', promLlamadaEfectiva == null ? '—' : fmtMinSeg(promLlamadaEfectiva), totales.efectivas + ' llamadas conectadas (más de 15 s)') +
     '</div>';
