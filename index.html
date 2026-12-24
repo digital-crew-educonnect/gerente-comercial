@@ -636,7 +636,6 @@
   .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   #resultsRow .inv-card .inv-titulo { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
   .inv-sub { margin: 2px 0 0; font-size: 14px; color: #7a7c83; }
-  .inv-muestra { font-family: var(--mono, ui-monospace, monospace); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(17,18,20,.22); color: #5d5f66; }
   .inv-total { display: flex; align-items: baseline; gap: 10px; margin-top: 20px; font-family: var(--display); font-size: 62px; font-weight: 500; letter-spacing: -.045em; line-height: 1; }
   .inv-total small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: #7a7c83; }
   .inv-nota { margin: 8px 0 0; font-size: 13.5px; color: #7a7c83; }
@@ -706,8 +705,8 @@
   .logro-leyenda li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #fff; }
   .logro-leyenda li.falta::before { background: #ff7a4d; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); }
   /* Conversión dentro del embudo: cuatro tarjetas, en una fila o en dos de dos */
-  @media (min-width: 641px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1000px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 641px) { #resultsStats .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { #resultsStats .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
   /* En paneles de media columna las tarjetas van apiladas para que las cifras grandes no se corten */
   .calif-row .stat-card { flex-direction: column; align-items: flex-start; gap: 10px; border-radius: var(--radius-md); padding: 14px; min-width: 0; }
@@ -716,6 +715,7 @@
 
   /* ---------- Semáforo: tarjetas de degradado ---------- */
   .semaforo-grid { gap: 12px; }
+  .sem-emoji { position: absolute; top: 10px; left: 14px; font-size: 30px; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.22)); }
   .sem-card, .sem-card.gris { border: none; box-shadow: none; border-radius: 28px; padding: 20px 18px 18px; color: #fff; background: var(--grad-gris); }
   .sem-card.verde { background: var(--grad-verde); }
   .sem-card.rojo { background: var(--grad-rojo); }
@@ -993,8 +993,7 @@
     <div class="inv-fila">
       <article class="inv-card" id="inversionCard" aria-label="Inversión publicitaria">
         <header class="inv-head">
-          <div><h2 class="inv-titulo">Inversión publicitaria</h2><p class="inv-sub">del mes</p></div>
-          <span class="inv-muestra">Muestra</span>
+          <div><h2 class="inv-titulo">Inversión publicitaria</h2><p class="inv-sub" id="invSub">del mes</p></div>
         </header>
         <div class="inv-total"><span id="invTotal"></span><small>MXN</small></div>
         <p class="inv-nota" id="invNota"></p>
@@ -1014,7 +1013,7 @@
           <div class="meta-anillo" id="ventaFriaAnillo"></div>
           <ul class="meta-lista" id="ventaFriaLista"></ul>
         </div>
-        <span class="inv-muestra">Muestra</span>
+        <p class="inv-nota" id="ventaFriaNota"></p>
       </article>
       <article class="logro-card" id="metaMesCard" aria-label="Meta cumplida del mes">
         <div class="logro-fondo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1027,15 +1026,6 @@
         <ul class="logro-leyenda" id="metaMesLeyenda"></ul>
       </article>
       </div>
-    </div>
-    <div class="panel" id="resumenConversionPanel">
-      <div class="panel-head">
-        <div class="panel-icon" id="iconResumenConv"></div>
-        <div class="panel-title"><h2>Conversión dentro del embudo</h2><p class="panel-sub">Mide la conversión en etapas clave del embudo.</p></div>
-      </div>
-      <p class="help">Cuántos leads entraron, cuántos tuvieron contacto efectivo, cuántos llegaron a cotización/calificado, y cuántos se ganaron o se descalificaron. Contacto efectivo = lead entrante que pasó por la etapa Respondió/Calificando (o Respondió, según el embudo) o por cualquier etapa posterior (cotización, calificado, llamadas, trámites, etc.), o que hoy está en una de ellas. Los ganados y descalificados cuentan solo si pasaron por alguna de esas etapas. El Embudo global no cuenta aquí, salvo que lo elijas en el filtro de embudos.</p>
-      <div id="resumenConvStats"></div>
-      <div id="resumenConvTable"></div>
     </div>
     </section>
     <section class="tabpanel" role="tabpanel" id="tab-leads" aria-labelledby="tabBtn-leads" hidden>
@@ -1692,6 +1682,7 @@ els.btnGenerar.addEventListener('click', async (ev) => {
   setStatus('Generando reporte de desempeño, cross-tab de calificados, llamadas y tiempos de respuesta…', 'pending');
   els.resultsRow.style.display = 'none';
   resumenReiniciar(desde, hasta);
+  cargarFinanzas(hasta); // lee la hoja, no Kommo: corre aparte y no frena el reporte
 
   try {
     const perfBody = {
@@ -3740,6 +3731,7 @@ function irATablero(tab, panelId) {
 
 function semCard({ nombre, nivel, valor, detalle, regla, ajuste, tab, panel }) {
   return '<div class="sem-card ' + nivel + '">' +
+    (nivel === 'verde' ? '<span class="sem-emoji" role="img" aria-label="Meta en verde">😎</span>' : '') +
     '<span class="sem-etiqueta">' + SEM_TEXTO[nivel] + '</span>' +
     '<div class="sem-nombre">' + nombre.replace(/\S+$/, '') + '<span class="sem-final">' + nombre.match(/\S+$/)[0] + ' <span class="sem-tip" tabindex="0" role="button" aria-label="Ver rangos del semáforo: ' + regla + '">i</span>' +
     '<span class="sem-globo" role="tooltip">' + regla.split(' · ').join('<br>') + (ajuste ? '<br><br>' + ajuste : '') + '</span></span></div>' +
@@ -3852,46 +3844,90 @@ function pintarSemaforo() {
   els.semaforoGrid.innerHTML = tarjetas.join('');
 }
 
-/* ---- Inversión publicitaria (Resumen). CIFRAS DE MUESTRA: falta conectar la fuente real ---- */
-const INVERSION_MUESTRA = {
-  presupuesto: 50000,
-  meses: [31200, 42800, 38500, 46000, 29400, 38400], // los 6 meses que terminan en el actual
-  embudos: [ // desglose del mes actual
-    { nombre: 'Web', monto: 18900, color: '#17181b' },
-    { nombre: 'Campañas', monto: 12700, color: '#ffffff' },
-    { nombre: 'Talleres', monto: 6800, color: '#ff5a1f' },
-  ],
-};
-function pintarInversion() {
-  const d = INVERSION_MUESTRA, hoy = new Date();
-  const pesos = v => '$' + v.toLocaleString('es-MX');
-  const miles = v => '$' + (v / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + 'K';
-  const total = d.meses[d.meses.length - 1], max = Math.max(...d.meses);
-  document.getElementById('invTotal').textContent = miles(total);
-  document.getElementById('invNota').textContent = pesos(total) + ' de ' + pesos(d.presupuesto) + ' de presupuesto';
-  document.getElementById('invMax').textContent = 'máx ' + miles(max);
-  document.getElementById('invBarras').innerHTML = d.meses.map((v, i) => {
-    const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - (d.meses.length - 1 - i), 1);
-    const mes = fecha.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '');
-    const actual = i === d.meses.length - 1;
-    return '<div class="inv-barra' + (actual ? ' actual' : '') + '" title="' + mes + ' ' + fecha.getFullYear() + ': ' + pesos(v) + ' (muestra)">' +
-      '<span class="inv-riel"><span class="inv-fill" style="height:' + (v / (max * 1.2)) * 100 + '%"></span></span>' +
-      '<span class="inv-mes">' + mes + '</span></div>';
-  }).join('');
-  const suma = d.embudos.reduce((a, e) => a + e.monto, 0);
-  document.getElementById('invApilada').innerHTML = d.embudos.map(e => '<span style="flex:' + e.monto + ';background:' + e.color + '"></span>').join('');
-  document.getElementById('invLista').innerHTML = d.embudos.map(e =>
-    '<li><i style="background:' + e.color + '"></i><span>' + e.nombre + '</span><b>' + pesos(e.monto) + '</b><em>' + Math.round(e.monto / suma * 100) + '%</em></li>').join('');
+/* ---- Inversión publicitaria y venta en frío/cruzada (Resumen). Fuente: hoja "Reporte de mkt y ventas", leída por n8n ---- */
+const INVERSION_MAXIMA = 17000;   // si la hoja trae otro máximo, manda la hoja
+const META_VENTA_FRIA = 40000;    // igual: la meta de la hoja tiene prioridad
+const EMBUDOS_INVERSION = [
+  { clave: 'web', nombre: 'Web', color: '#17181b' },
+  { clave: 'campanas', nombre: 'Campañas', color: '#ffffff' },
+  { clave: 'talleres', nombre: 'Talleres', color: '#ff5a1f' },
+];
+async function cargarFinanzas(hasta) {
+  const anio = Number(mesDelFinal(hasta).desde.slice(0, 4)), num = reporteNum;
+  try {
+    const payload = extractPayload(await callWebhook({ type: 'finanzas', anio }, 'finanzas'), 'anios');
+    if (num === reporteNum) resumenDato('finanzas', payload);
+  } catch (err) {
+    if (num === reporteNum) resumenDato('finanzas', { error: true });
+    console.error(err);
+  }
 }
-pintarInversion();
+// Pestaña del año y posición del mes. "desfase" = cuántos meses antes del mes del reporte.
+function mesFinanzas(desfase = 0) {
+  const [y, m] = RES.hasta.split('-').map(Number);
+  const fecha = new Date(y, m - 1 - desfase, 1);
+  const hoja = RES.finanzas && RES.finanzas.anios && RES.finanzas.anios[fecha.getFullYear()];
+  return { fecha, i: fecha.getMonth(), hoja: hoja && hoja.leida ? hoja : null };
+}
+// Estado de la lectura, para no confundir "cargando" o "falló" con cero pesos
+function avisoFinanzas() {
+  if (!RES.finanzas) return 'Cargando…';
+  return mesFinanzas().hoja ? '' : 'No se pudo leer la hoja de este año';
+}
+function inversionDelMes(desfase) {
+  const { fecha, i, hoja } = mesFinanzas(desfase);
+  const de = clave => { const serie = hoja && hoja.inversion[clave]; return serie ? serie[i] : null; };
+  const embudos = EMBUDOS_INVERSION.map(e => ({ ...e, monto: de(e.clave) }));
+  const conDato = embudos.filter(e => e.monto != null);
+  const suma = conDato.length ? conDato.reduce((a, e) => a + e.monto, 0) : null;
+  const global = de('global');
+  // El total es la fila global de la hoja; si está vacía o con error, la suma de los embudos
+  return { fecha, hoja, embudos, suma, total: global != null ? global : suma };
+}
+const pesosMx = v => (v == null ? '—' : '$' + Math.round(v).toLocaleString('es-MX'));
+const milesMx = v => (v == null ? '—' : '$' + (v / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + 'K');
+const nombreMes = (fecha, largo) => fecha.toLocaleDateString('es-MX', { month: largo ? 'long' : 'short' }).replace('.', '');
 
-/* ---- Venta en frío / venta cruzada (Resumen). CIFRAS DE MUESTRA: falta conectar la fuente real ---- */
-const VENTA_FRIA_MUESTRA = { meta: 40000, vendido: 35000 }; // el círculo se llena al llegar a la meta
+function pintarInversion() {
+  const el = id => document.getElementById(id);
+  const meses = [5, 4, 3, 2, 1, 0].map(inversionDelMes), mes = meses[5];
+  const aviso = avisoFinanzas();
+  const maximo = (mes.hoja && mes.hoja.maximoInversion) || INVERSION_MAXIMA;
+  const tope = Math.max(0, ...meses.map(m => m.total || 0));
+  el('invSub').textContent = nombreMes(mes.fecha, true) + ' ' + mes.fecha.getFullYear();
+  el('invTotal').textContent = milesMx(mes.total);
+  let nota = aviso;
+  if (!nota) {
+    nota = mes.total == null ? 'Sin captura en la hoja'
+      : pesosMx(mes.total) + ' de ' + pesosMx(maximo) + ' de presupuesto' + (mes.total > maximo ? ' · ' + pesosMx(mes.total - maximo) + ' arriba' : '');
+    if (mes.total != null && mes.suma != null && Math.abs(mes.suma - mes.total) >= 1) nota += ' · por embudo suma ' + pesosMx(mes.suma);
+  }
+  el('invNota').textContent = nota;
+  el('invMax').textContent = tope ? 'máx ' + milesMx(tope) : '—';
+  el('invBarras').innerHTML = meses.map((m, i) => {
+    const corto = nombreMes(m.fecha, false);
+    return '<div class="inv-barra' + (i === 5 ? ' actual' : '') + '" title="' + corto + ' ' + m.fecha.getFullYear() + ': ' + (m.total == null ? 'sin dato' : pesosMx(m.total)) + '">' +
+      '<span class="inv-riel">' + (m.total ? '<span class="inv-fill" style="height:' + (m.total / (tope * 1.2)) * 100 + '%"></span>' : '') + '</span>' +
+      '<span class="inv-mes">' + corto + '</span></div>';
+  }).join('');
+  el('invApilada').innerHTML = mes.suma
+    ? mes.embudos.filter(e => e.monto > 0).map(e => '<span style="flex:' + e.monto + ';background:' + e.color + '"></span>').join('')
+    : '<span style="flex:1;background:rgba(255,255,255,.55)"></span>';
+  el('invLista').innerHTML = mes.embudos.map(e =>
+    '<li><i style="background:' + e.color + '"></i><span>' + e.nombre + '</span><b>' + pesosMx(e.monto) + '</b><em>' +
+    (mes.suma && e.monto != null ? Math.round(e.monto / mes.suma * 100) + '%' : '—') + '</em></li>').join('');
+}
+
 function pintarVentaFria() {
-  const { meta, vendido } = VENTA_FRIA_MUESTRA;
-  const pesos = v => '$' + v.toLocaleString('es-MX');
-  const pct = (vendido / meta) * 100, lleno = Math.min(pct, 100);
-  const pctTxt = pct.toLocaleString('es-MX', { maximumFractionDigits: 1 });
+  const el = id => document.getElementById(id);
+  const { fecha, i, hoja } = mesFinanzas();
+  // La fila "Venta en frío y venta cruzada" manda. Si la pestaña no la tiene (2026), queda la venta cruzada de web.
+  const soloCruzada = !!hoja && !hoja.ventaFria;
+  const serie = hoja && (hoja.ventaFria || hoja.ventaCruzadaWeb);
+  const vendido = serie ? serie[i] : null;
+  const meta = (hoja && hoja.metaVentaFria) || META_VENTA_FRIA;
+  const pct = vendido == null ? 0 : (vendido / meta) * 100, lleno = Math.min(pct, 100);
+  const pctTxt = vendido == null ? '—' : pct.toLocaleString('es-MX', { maximumFractionDigits: 1 });
   const r = 84, largo = 2 * Math.PI * r, arco = largo * lleno / 100;
   // lo que falta va punteado: un punto cada 7 px, solo en el tramo sin llenar
   let puntos = '';
@@ -3899,18 +3935,20 @@ function pintarVentaFria() {
     const a = d / r - Math.PI / 2;
     puntos += '<circle cx="' + (100 + r * Math.cos(a)).toFixed(1) + '" cy="' + (100 + r * Math.sin(a)).toFixed(1) + '" r="1.6" fill="#b9bbc1"/>';
   }
-  document.getElementById('ventaFriaAnillo').innerHTML =
-    '<svg viewBox="0 0 200 200" role="img" aria-label="' + pctTxt + '% de la meta">' + puntos +
+  el('ventaFriaAnillo').innerHTML =
+    '<svg viewBox="0 0 200 200" role="img" aria-label="' + (vendido == null ? 'Sin dato' : pctTxt + '% de la meta') + '">' + puntos +
     '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#ea4a22" stroke-width="9"' + (lleno < 100 ? ' stroke-linecap="round"' : '') +
     ' stroke-dasharray="' + arco + ' ' + largo + '" transform="rotate(-90 100 100)"' + (lleno ? '' : ' opacity="0"') + '/></svg>' +
-    '<div class="meta-centro"><b>' + pctTxt + '<small>%</small></b><span>de la meta</span></div>';
-  document.getElementById('ventaFriaSub').textContent = 'Meta del mes · ' + pesos(meta);
-  document.getElementById('ventaFriaLista').innerHTML =
-    '<li><span>Vendido</span><b>' + pesos(vendido) + '</b></li>' +
-    '<li><span>' + (vendido >= meta ? 'Arriba de la meta' : 'Falta') + '</span><b>' + pesos(Math.abs(meta - vendido)) + '</b></li>' +
-    '<li><span>Meta</span><b>' + pesos(meta) + '</b></li>';
+    '<div class="meta-centro"><b>' + pctTxt + (vendido == null ? '' : '<small>%</small>') + '</b><span>de la meta</span></div>';
+  const mesTxt = nombreMes(fecha, true);
+  el('ventaFriaSub').textContent = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' ' + fecha.getFullYear() + ' · meta ' + pesosMx(meta);
+  el('ventaFriaLista').innerHTML =
+    '<li><span>Vendido</span><b>' + pesosMx(vendido) + '</b></li>' +
+    '<li><span>' + (vendido >= meta ? 'Arriba de la meta' : 'Falta') + '</span><b>' + pesosMx(vendido == null ? null : Math.abs(meta - vendido)) + '</b></li>' +
+    '<li><span>Meta</span><b>' + pesosMx(meta) + '</b></li>';
+  el('ventaFriaNota').textContent = avisoFinanzas() || (vendido == null ? 'Sin captura en la hoja'
+    : soloCruzada ? 'Solo venta cruzada de web: ' + fecha.getFullYear() + ' no tiene fila de venta en frío' : '');
 }
-pintarVentaFria();
 
 /* ---- Meta cumplida del mes (Resumen): ventas ganadas del mes contra la meta mensual. Datos reales ---- */
 // El mes calendario donde termina el periodo elegido; si es el mes en curso, hasta hoy.
@@ -3963,26 +4001,16 @@ function pintarMetaMes() {
     '<li class="falta">' + (m.monto >= META_VENTAS_MENSUAL ? 'Meta superada' : pesos(META_VENTAS_MENSUAL - m.monto) + ' faltan') + '</li>';
 }
 
-// Conversión dentro del embudo: es el mismo tablero de Ejecución comercial, se copia ya pintado para no repetir el cálculo.
-function pintarConversionResumen() {
-  const st = document.getElementById('resumenConvStats'), tb = document.getElementById('resumenConvTable');
-  if (!st || !tb) return;
-  if (!RES.perf) { st.innerHTML = ''; tb.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>'; return; }
-  st.innerHTML = els.resultsStats.innerHTML;
-  tb.innerHTML = els.resultsTable.innerHTML;
-}
-
 function pintarResumen() {
   if (!els.semaforoGrid) return;
-  if (!RES.desde) { document.getElementById('resumenConvStats').innerHTML = ''; document.getElementById('resumenConvTable').innerHTML = ''; els.semaforoGrid.innerHTML = ''; return; }
-  pintarSemaforo(); pintarMetaMes(); pintarConversionResumen();
+  if (!RES.desde) { els.semaforoGrid.innerHTML = ''; return; }
+  pintarSemaforo(); pintarInversion(); pintarVentaFria(); pintarMetaMes();
 }
 document.getElementById('tab-resumen').addEventListener('click', e => {
   const b = e.target.closest('[data-ir-tab]');
   if (b) irATablero(b.dataset.irTab, b.dataset.irPanel);
 });
 paintIcon('iconSemaforo', 'target', 'var(--ink-soft)');
-paintIcon('iconResumenConv', 'layers', 'var(--ink-soft)');
 
 
 /* ---- Pestañas del reporte (Resumen / Leads / Ejecución comercial / Productividad / Oportunidades / Ventas / Iteraciones) ---- */
