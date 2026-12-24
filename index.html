@@ -2254,6 +2254,7 @@ function renderGanadosDetalleTabla() {
       <td>${leadLinkHtml(g.lead_id, g.nombre_lead)}</td>
       <td>${g.nombre_contacto ? leadLinkHtml(g.lead_id, g.nombre_contacto) : '—'}</td>
       <td>${g.embudo ? embudoPillHtml(g.embudo) : '—'}</td>
+      <td style="white-space:nowrap">${g.creado ? new Date(g.creado * 1000).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
       <td class="num"><span class="numval">$${(g.monto || 0).toLocaleString('es-MX')}</span></td>
       <td>${g.compania || '—'}</td>
       <td><span class="person-cell">${avatarHtml(nombreAgente(g.responsible_user_id))}${nombreAgente(g.responsible_user_id)}</span></td>
@@ -2262,7 +2263,7 @@ function renderGanadosDetalleTabla() {
   els.ganadosDetalleTable.innerHTML = `
     <div class="table-scroll">
     <table>
-      <thead><tr><th>Nombre lead</th><th>Contacto</th><th>Embudo</th><th class="num">Monto</th><th>Compañía</th><th>Responsable</th><th>Etiquetas</th></tr></thead>
+      <thead><tr><th>Nombre lead</th><th>Contacto</th><th>Embudo</th><th>Fecha de creación</th><th class="num">Monto</th><th>Compañía</th><th>Responsable</th><th>Etiquetas</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     </div>`;
@@ -3620,7 +3621,6 @@ function pintarPastillasTiempos() {
   const subEntrantes = prev
     ? (sinPrev ? '<span>Sin leads en el periodo anterior</span>' : deltaPctPastilla(r.entrantes, prev.entrantes, true, false, 0) + '<span>vs periodo anterior</span>')
     : '<span>' + estado + '</span>';
-  const subContactados = '<span>' + (r.entrantes ? fmtPct1((r.contactados / r.entrantes) * 100) + '% de los entrantes' : '—') + '</span>';
   const subProm = prev
     ? (prev.prom == null || r.prom == null ? '<span>Sin comparativa</span>' : deltaPctPastilla(r.prom, prev.prom, false, true, 1) + '<span>antes ' + fmtDuracionCorta(prev.prom) + '</span>')
     : '<span>' + estado + '</span>';
@@ -3628,9 +3628,8 @@ function pintarPastillasTiempos() {
     ? (prev.pctOk == null || r.pctOk == null ? '<span>Sin comparativa</span>' : deltaPuntosPastilla(r.pctOk, prev.pctOk) + '<span>antes ' + fmtPct1(prev.pctOk) + '%</span>')
     : '<span>' + estado + '</span>';
 
-  els.respTimesStats.innerHTML = '<div class="stats-row cuatro">' +
+  els.respTimesStats.innerHTML = '<div class="stats-row">' +
     pastillaTiempos('Entrantes', r.entrantes, subEntrantes) +
-    pastillaTiempos('Contactados', r.contactados, subContactados) +
     pastillaTiempos('Promedio (horario laboral)', r.prom == null ? '—' : fmtDuracionCorta(r.prom), subProm,
       r.prom == null ? null : nivelMenor(Math.round(r.prom / 60), SEM_UMBRALES.tiempo.verde, SEM_UMBRALES.tiempo.naranja)) +
     pastillaTiempos('Atendidos en 5 min', r.pctOk == null ? '—' : fmtPct1(r.pctOk) + '%', subOk,
