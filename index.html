@@ -343,11 +343,7 @@
   .sem-nombre { margin-top: 18px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
   .sem-valor { font-family: var(--display); font-size: 36px; font-weight: 700; line-height: 1.1; color: var(--ink); margin-top: 2px; letter-spacing: -.01em; }
   .sem-valor small { font-size: 15px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; letter-spacing: 0; }
-  .sem-bars { display: flex; align-items: flex-end; gap: 9px; height: 74px; margin: 16px 2px 0; padding-bottom: 6px; border-bottom: 2px solid var(--border-soft); }
-  .sem-bars i { flex: 1; border-radius: 6px; background: var(--border-soft); }
-  .sem-bars i.on { background: var(--sem-color); }
   .sem-detalle { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-soft); font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
-  .sem-regla { flex: 1; margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-faint); }
   .sem-link { align-self: flex-start; margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: none; border-radius: 999px; background: var(--sem-tint); color: var(--sem-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .sem-link:hover { filter: brightness(.96); }
   .sem-card.gris .sem-link { background: var(--surface-2); }
@@ -611,7 +607,6 @@
     .col-main .semaforo-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .col-main #semaforoPanel { padding-left: 18px; padding-right: 18px; }
     .col-main .sem-card { padding: 18px 14px 16px; }
-    .col-main .sem-valor { font-size: 44px; }
   }
   @media (max-width: 1099px) {
     /* En pantallas angostas el menú queda arriba, con las secciones en una fila */
@@ -672,20 +667,17 @@
   .sem-card.rojo { background: var(--grad-rojo); }
   .sem-card.naranja { background: var(--grad-naranja); }
   .sem-card::before { content: none; }
-  .sem-card :is(.sem-etiqueta, .sem-palabra, .sem-nombre, .sem-valor, .sem-valor small, .sem-detalle, .sem-detalle b, .sem-regla) { color: #fff; }
+  .sem-card :is(.sem-etiqueta, .sem-palabra, .sem-nombre, .sem-valor, .sem-valor small, .sem-detalle, .sem-detalle b) { color: #fff; }
   .sem-top { gap: 10px; justify-content: space-between; flex-direction: row-reverse; }
   .sem-ico { width: 40px; height: 40px; margin: 0; background: rgba(255,255,255,.18); box-shadow: none; }
   .sem-ico svg { width: 20px; height: 20px; }
   .sem-etiqueta { display: inline-block; font-family: var(--mono); font-weight: 500; font-size: 10px; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28); }
   .sem-palabra { font-size: 15px; font-weight: 500; margin-top: 6px; }
   .sem-nombre { margin-top: 20px; font-weight: 500; font-size: 14px; }
-  .sem-valor { font-size: 52px; font-weight: 500; letter-spacing: -.05em; }
-  .sem-valor small { font-size: 14px; letter-spacing: 0; }
-  .sem-bars { height: 30px; gap: 4px; border-bottom: none; padding-bottom: 0; }
-  .sem-bars i { height: 6px !important; border-radius: 999px; background: rgba(255,255,255,.28); }
-  .sem-bars i.on { height: 14px !important; background: #fff; }
+  .sem-valor { font-size: 66px; font-weight: 500; letter-spacing: -.055em; line-height: 1; margin-top: 8px; }
+  .sem-valor small { display: block; margin: 6px 0 0; font-size: 14px; letter-spacing: 0; line-height: 1.3; }
+  .sem-valor small.pct { display: inline; margin-left: 2px; font-size: 24px; }
   .sem-detalle { border-top-color: rgba(255,255,255,.22); font-size: 13px; }
-  .sem-regla { font-size: 11.5px; opacity: .85; }
   .sem-link, .sem-card.gris .sem-link { background: rgba(255,255,255,.95); color: var(--ink); font-weight: 500; }
 
   /* ---------- Listas tipo píldora ---------- */
@@ -807,6 +799,13 @@
   .sem-card { position: relative; }
   .sem-card .sem-top { flex-direction: row; justify-content: flex-start; align-items: center; margin-top: 18px; }
   .sem-card .sem-palabra { margin-top: 0; }
+  .sem-card .sem-detalle { flex: 1; }
+  .sem-card .sem-nombre { min-height: 2.9em; line-height: 1.4; }
+  .sem-final { white-space: nowrap; }
+  .sem-globo { white-space: normal; }
+  .sem-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 2px; vertical-align: -2px; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; font-size: 10px; font-weight: 700; cursor: help; }
+  .sem-globo { display: none; position: absolute; left: 12px; right: 12px; margin-top: 8px; z-index: 5; padding: 11px 13px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 400; line-height: 1.6; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .sem-tip:hover + .sem-globo, .sem-tip:focus + .sem-globo { display: block; }
   .estado-punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 9px; vertical-align: 1px; }
   .estado-punto.verde { background: #0c9668; }
   .estado-punto.naranja { background: #f2641a; }
@@ -3972,13 +3971,6 @@ const SEM_ICONO = {
   rojo: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
   gris: '<circle cx="12" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
 };
-// Mini gráfica decorativa (alturas en %, barra resaltada) según el nivel, como en el diseño de referencia.
-const SEM_BARRAS = {
-  verde: { h: [38, 55, 100, 36, 62], on: 2 },
-  naranja: { h: [36, 72, 48, 100, 42], on: 2 },
-  rojo: { h: [16, 46, 66, 80, 34], on: 0 },
-  gris: { h: [30, 30, 30, 30, 30], on: -1 },
-};
 const nMx = v => Math.round(v).toLocaleString('es-MX');
 
 // "12–31 oct" si es el mismo mes; "28 oct – 5 nov" si cruza de mes.
@@ -3993,16 +3985,14 @@ function irATablero(tab, panelId) {
   setTimeout(() => { const el = document.getElementById(panelId); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
 }
 
-function semCard({ nombre, nivel, valor, detalle, regla, tab, panel }) {
-  const b = SEM_BARRAS[nivel];
+function semCard({ nombre, nivel, valor, detalle, regla, ajuste, tab, panel }) {
   return '<div class="sem-card ' + nivel + '">' +
     '<div class="sem-top"><span class="sem-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + SEM_ICONO[nivel] + '</svg></span>' +
     '<span class="sem-estado"><span class="sem-etiqueta">' + SEM_TEXTO[nivel] + '</span><span class="sem-palabra">' + SEM_ESTADO[nivel] + '</span></span></div>' +
-    '<div class="sem-nombre">' + nombre + '</div>' +
+    '<div class="sem-nombre">' + nombre.replace(/\S+$/, '') + '<span class="sem-final">' + nombre.match(/\S+$/)[0] + ' <span class="sem-tip" tabindex="0" role="button" aria-label="Ver rangos del semáforo: ' + regla + '">i</span>' +
+    '<span class="sem-globo" role="tooltip">' + regla.split(' · ').join('<br>') + (ajuste ? '<br><br>' + ajuste : '') + '</span></span></div>' +
     '<div class="sem-valor">' + valor + '</div>' +
-    '<div class="sem-bars" aria-hidden="true">' + b.h.map((h, i) => '<i' + (i === b.on ? ' class="on"' : '') + ' style="height:' + h + '%"></i>').join('') + '</div>' +
     '<div class="sem-detalle">' + detalle + '</div>' +
-    '<div class="sem-regla">' + regla + '</div>' +
     '<button type="button" class="sem-link" data-ir-tab="' + tab + '" data-ir-panel="' + panel + '">' + SEM_ACCION[nivel] + ' →</button></div>';
 }
 function semCargando(nombre, regla, tab, panel, errorMsg) {
@@ -4066,7 +4056,7 @@ function pintarSemaforo() {
       const atendidos = Math.round(r.entrantes * ok / 100);
       tarjetas.push(semCard({
         nombre: 'Leads atendidos en los primeros 5 minutos', nivel: nivelMayor(ok, U.atendidos5.verde, U.atendidos5.naranja),
-        valor: fmtPct1(ok) + '<small>%</small>',
+        valor: fmtPct1(ok) + '<small class="pct">%</small>',
         detalle: nMx(atendidos) + ' de ' + nMx(r.entrantes) + ' leads entrantes recibieron su primera atención dentro de los primeros 5 minutos hábiles.',
         regla: reglaA, tab: 'ejecucion', panel: 'respTimesPanel',
       }));
@@ -4082,7 +4072,8 @@ function pintarSemaforo() {
     tarjetas.push(semCard({
       nombre: 'Volumen de llamadas', nivel: nivelMayor(total, Math.round(verde), Math.round(naranja)),
       valor: nMx(total) + '<small>llamadas</small>',
-      detalle: Math.abs(m - 1) > 0.01 ? 'Umbrales ajustados a los días del periodo: verde desde ' + nMx(verde) + ', naranja desde ' + nMx(naranja) + '.' : 'Entrantes y salientes de todos los asesores.',
+      detalle: 'Entrantes y salientes de todos los asesores.',
+      ajuste: Math.abs(m - 1) > 0.01 ? 'Ajustado a los días del periodo: verde desde ' + nMx(verde) + ', naranja desde ' + nMx(naranja) + '.' : '',
       regla: reglaL, tab: 'productividad', panel: 'callsPanel',
     }));
   }
