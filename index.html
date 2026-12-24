@@ -460,7 +460,6 @@
   /* ---------- UX: navegación, ayudas plegables, filtros ---------- */
   html { scroll-padding-top: 12px; }
   tbody tr:not(.totales):hover { background: var(--surface-2); }
-  td.col-sel, th.col-sel { background: var(--surface-2); }
   .panel .help b { color: var(--ink-soft); }
 
   .goal-chip {
@@ -653,8 +652,9 @@
   .stat-card[style*="c-positive"] .stat-icon, .stat-card[style*="c-loss"] .stat-icon { background: rgba(255,255,255,.18); }
   .stat-card[style*="c-positive"] .stat-icon svg, .stat-card[style*="c-loss"] .stat-icon svg { stroke: #fff; }
   .stats-row > .stat-card.plain:first-child .delta { background: #fff; }
-  /* Conversión dentro del embudo: seis tarjetas en dos filas de tres */
-  @media (min-width: 641px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Conversión dentro del embudo: cuatro tarjetas, en una fila o en dos de dos */
+  @media (min-width: 641px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
   /* En paneles de media columna las tarjetas van apiladas para que las cifras grandes no se corten */
   .calif-row .stat-card { flex-direction: column; align-items: flex-start; gap: 10px; border-radius: var(--radius-md); padding: 14px; min-width: 0; }
@@ -707,8 +707,6 @@
   tbody tr, tr.totales { background: transparent; border: none; }
   tbody tr:not(.totales):hover, tbody tr:hover { background: transparent; }
   tbody tr:not(.totales):hover td { background: #fff; }
-  td.col-sel { background: #fff; }
-  th.col-sel { background: transparent; color: var(--ink); }
   tr.totales td { background: var(--dark); color: #fff; }
   tr.totales td :is(.numval, .motivos, .person-email, .meta-progress-pct) { color: #fff; }
   tr.totales td .pct { color: #8fe06a; }
@@ -969,7 +967,7 @@
         <div class="panel-icon" id="iconResumenConv"></div>
         <div class="panel-title"><h2>Conversión dentro del embudo</h2><p class="panel-sub">Mide la conversión en etapas clave del embudo.</p></div>
       </div>
-      <p class="help">Cuántos leads entraron, cuántos tuvieron contacto efectivo, cuántos llegaron a cotización/calificado, y cuántos se ganaron o se descalificaron. Contacto efectivo = lead entrante que pasó por la etapa Respondió/Calificando (o Respondió, según el embudo) o por cualquier etapa posterior (cotización, calificado, llamadas, trámites, etc.), o que hoy está en una de ellas. Los ganados y descalificados cuentan solo si pasaron por alguna de esas etapas.</p>
+      <p class="help">Cuántos leads entraron, cuántos tuvieron contacto efectivo, cuántos llegaron a cotización/calificado, y cuántos se ganaron o se descalificaron. Contacto efectivo = lead entrante que pasó por la etapa Respondió/Calificando (o Respondió, según el embudo) o por cualquier etapa posterior (cotización, calificado, llamadas, trámites, etc.), o que hoy está en una de ellas. Los ganados y descalificados cuentan solo si pasaron por alguna de esas etapas. El Embudo global no cuenta aquí, salvo que lo elijas en el filtro de embudos.</p>
       <div id="resumenConvStats"></div>
       <div id="resumenConvTable"></div>
     </div>
@@ -1021,7 +1019,10 @@
       </div>
       <p class="help"><b style="color:var(--ink-soft)">Objetivo: -5 minutos</b><br>Por cada embudo, el promedio de tiempo entre la creación del lead y su primera atención: llamada saliente, nota nueva, mensaje saliente o conversación contestada (lo que ocurra primero, sobre el contacto del lead), contando solo horas dentro de horario laboral (lunes a viernes, 9:00-18:00, sin contar los días festivos oficiales de descanso obligatorio). No incluye los leads que un usuario creó a mano (no son entrantes), los descalificados por Optout o Prueba, ni, por defecto, los de Embudo global; este último solo se incluye si lo seleccionas en el filtro de embudos.</p>
       <div id="respTimesStats"></div>
-      <div id="respTimesComparativa"></div>
+      <h3 class="cv-titulo">Comparativa vs el último semestre</h3>
+      <p class="cv-sub">Los últimos 6 meses, con los mismos días que elegiste arriba. Respeta el filtro de embudos. En el promedio, más bajo es mejor. Cada color tiene su propia escala.</p>
+      <div id="respTimesMesStats"></div>
+      <div id="respTimesMesChart" style="margin-bottom:22px;"></div>
       <div id="respTimesTable"></div>
       <div id="respTimesAsesorTable"></div>
       <div id="respTimesFueraMeta"></div>
@@ -1049,7 +1050,7 @@
         <div class="panel-icon" id="iconDesempeno"></div>
         <div class="panel-title"><h2>Conversión dentro del embudo</h2><p class="panel-sub">Mide la conversión en etapas clave del embudo.</p></div>
       </div>
-      <p class="help">Cuántos leads entraron, cuántos tuvieron contacto efectivo, cuántos llegaron a cotización/calificado, y cuántos se ganaron o se descalificaron. Contacto efectivo = lead entrante que pasó por la etapa Respondió/Calificando (o Respondió, según el embudo) o por cualquier etapa posterior (cotización, calificado, llamadas, trámites, etc.), o que hoy está en una de ellas. Los ganados y descalificados cuentan solo si pasaron por alguna de esas etapas.</p>
+      <p class="help">Cuántos leads entraron, cuántos tuvieron contacto efectivo, cuántos llegaron a cotización/calificado, y cuántos se ganaron o se descalificaron. Contacto efectivo = lead entrante que pasó por la etapa Respondió/Calificando (o Respondió, según el embudo) o por cualquier etapa posterior (cotización, calificado, llamadas, trámites, etc.), o que hoy está en una de ellas. Los ganados y descalificados cuentan solo si pasaron por alguna de esas etapas. El Embudo global no cuenta aquí, salvo que lo elijas en el filtro de embudos.</p>
       <div id="resultsStats"></div>
       <div id="resultsTable"></div>
       <details><summary>JSON crudo</summary><pre id="rawJson"></pre></details>
@@ -1306,7 +1307,8 @@ const els = {
   semanaDescalTabla: document.getElementById('semanaDescalTabla'),
   semanaAsesorTabla: document.getElementById('semanaAsesorTabla'),
   rawJsonSemana: document.getElementById('rawJsonSemana'),
-  respTimesComparativa: document.getElementById('respTimesComparativa'),
+  respTimesMesStats: document.getElementById('respTimesMesStats'),
+  respTimesMesChart: document.getElementById('respTimesMesChart'),
   respTimesTable: document.getElementById('respTimesTable'),
   respTimesFueraMeta: document.getElementById('respTimesFueraMeta'),
   respTimesAsesorTable: document.getElementById('respTimesAsesorTable'),
@@ -1658,7 +1660,7 @@ els.btnGenerar.addEventListener('click', async (ev) => {
     if (reporteEnCola) return; // ya pidieron otro periodo
 
     const perfPayload = extractPayload(perfData, 'por_embudo');
-    renderResultados(perfPayload);
+    renderResultados(perfPayload, pipelineIds.includes(EMBUDO_GLOBAL_ID));
     resumenDato('perf', perfPayload);
     els.rawJson.textContent = JSON.stringify(perfData, null, 2);
 
@@ -1690,6 +1692,7 @@ els.btnGenerar.addEventListener('click', async (ev) => {
     if (reporteEnCola) return;
     // Las gráficas mes a mes (Productividad y Ventas) e Iteraciones no se piden aquí: se cargan la primera vez que se abre su pestaña.
     registrarPestanasPerezosas({
+      ejecucion: [() => cargarTiemposMes(filtrosSemestre, desde, hasta)],
       productividad: [() => cargarLlamadasMes(filtrosSemestre, desde, hasta)],
       ventas: [
         () => cargarComparativaParcial(filtrosSemestre, desde, hasta),
@@ -1730,9 +1733,9 @@ function pestanaActivaNombre() {
 function prepararPestanasPerezosas() {
   pestanasPerezosas = {};
   const aviso = '<div class="empty">Se cargará al terminar los tableros principales.</div>';
-  [els.comparativaParcialTable, els.llamadasMesChart,
+  [els.comparativaParcialTable, els.llamadasMesChart, els.respTimesMesChart,
     document.getElementById('dmsTabla'), document.getElementById('incidenciasTabla')].forEach(el => { if (el) el.innerHTML = aviso; });
-  [els.comparativaParcialStats, els.llamadasMesStats].forEach(el => { if (el) el.innerHTML = ''; });
+  [els.comparativaParcialStats, els.llamadasMesStats, els.respTimesMesStats].forEach(el => { if (el) el.innerHTML = ''; });
 }
 function registrarPestanasPerezosas(mapa) {
   pestanasPerezosas = { ...mapa };
@@ -1949,8 +1952,11 @@ function renderLeadsPorPeriodo(payload) {
 }
 
 /* ============================== RENDER: Desempeño ============================== */
-function renderResultados(payload) {
-  const embudos = Object.values(payload.por_embudo || {});
+// El Embudo global no cuenta en "Conversión dentro del embudo", salvo que se elija en el filtro de embudos.
+const EMBUDO_GLOBAL_ID = 7762459;
+function renderResultados(payload, conGlobal) {
+  const embudos = Object.values(payload.por_embudo || {}).filter(e => conGlobal || e.embudo !== 'embudo_global');
+  const alcance = conGlobal ? '' : ' · sin embudo global';
   if (!embudos.length) { els.resultsStats.innerHTML = ''; els.resultsTable.innerHTML = '<div class="empty">Sin leads en este periodo con estos filtros.</div>'; return; }
   const totales = embudos.reduce((acc, e) => {
     acc.total += e.total; acc.efectivo += e.efectivo; acc.cotizacion += e.cotizacion;
@@ -1961,12 +1967,10 @@ function renderResultados(payload) {
   els.resultsStats.innerHTML = '<div class="stats-row">' +
     statCard('layers', 'var(--ink-soft)', 'Total leads', totales.total) +
     statCard('phone', 'var(--ink-soft)', 'Entrante → contacto efectivo', pct(totales.efectivo, totales.total),
-      totales.efectivo + ' de ' + totales.total + ' leads · todos los embudos') +
+      totales.efectivo + ' de ' + totales.total + ' leads' + alcance) +
     statCard('target', 'var(--ink-soft)', 'Entrante → cotización', pct(totales.cotizacion, totales.total),
-      totales.cotizacion + ' de ' + totales.total + ' leads · todos los embudos') +
+      totales.cotizacion + ' de ' + totales.total + ' leads' + alcance) +
     statCard('checkCircle', 'var(--c-positive)', 'Ganados', totales.ganado, pct(totales.ganado, totales.total) + ' de conversión') +
-    statCard('dollar', 'var(--ink-soft)', 'Monto ganado', '$' + totales.monto_ganado.toLocaleString('es-MX', {maximumFractionDigits:0})) +
-    statCard('xCircle', 'var(--c-loss)', 'Descalificados', totales.perdido) +
     '</div>';
 
   const rows = embudos.map(e => {
@@ -2422,6 +2426,12 @@ function cvCurva(p) {
   return trazo;
 }
 
+const CV_SERIES_TIEMPOS = [
+  { id: 'entrantes', nombre: 'Entrantes', color: '#008c7e', tope: 1, fmt: v => v.toLocaleString('es-MX') },
+  { id: 'pctOk', nombre: 'Atendidos en los primeros 5 min', color: '#a86a0c', tope: 0.70, fmt: v => fmtPct1(v) + '%', puntos: true },
+  { id: 'prom', nombre: 'Promedio (horario laboral)', color: '#6a58d6', tope: 0.42, fmt: v => fmtDuracionCorta(v), menosEsMejor: true },
+];
+
 // Gráfica mensual de áreas; la usan la comparativa de ventas y el tablero de llamadas.
 function dibujarGrafica(caja) {
   if (!caja || !caja.cv || !caja.clientWidth) return;
@@ -2453,16 +2463,17 @@ function dibujarGrafica(caja) {
   });
   series.forEach((serie, n) => {
     puntos[n].forEach(([x, y], i) => {
+      if (datos[i][serie.id] === null) return;
       svg += `<circle cx="${x}" cy="${y}" r="${chica ? 4.5 : 6}" fill="${serie.color}" stroke="#fff" stroke-width="2"/>
         <circle cx="${x}" cy="${y}" r="13" fill="transparent"><title>${datos[i].titulo} (${datos[i].label}) · ${serie.nombre}: ${(serie.detalle || serie.fmt)(datos[i][serie.id] || 0)}</title></circle>`;
     });
   });
   // Etiquetas: arriba del punto; si ahí estorba a otra etiqueta o a otro punto, se prueba abajo.
   datos.forEach((d, i) => {
-    const orden = series.map((serie, n) => ({ serie, y: puntos[n][i][1] })).sort((a, b) => a.y - b.y);
+    const orden = series.map((serie, n) => ({ serie, y: puntos[n][i][1] })).filter(o => d[o.serie.id] !== null).sort((a, b) => a.y - b.y);
     const puestas = [];
     orden.forEach(o => {
-      const libre = c => c >= 10 && c <= base - 10 &&
+      const libre = c => c >= 10 && c <= base + 6 &&
         puestas.every(q => Math.abs(q - c) >= 20) && orden.every(q => q === o || Math.abs(q.y - c) >= (chica ? 13 : 15));
       const c = [o.y - 16, o.y + 17, o.y - 37, o.y + 38, o.y - 58].find(libre) ?? o.y - 16;
       puestas.push(c);
@@ -2483,7 +2494,7 @@ const cvObservador = new ResizeObserver(entradas => entradas.forEach(e => {
   const caja = e.target.querySelector('.cv-grafica');
   if (caja && caja.cv && caja.clientWidth && caja.clientWidth !== caja.cv.ancho) requestAnimationFrame(() => dibujarGrafica(caja));
 }));
-[els.comparativaParcialTable, els.llamadasMesChart].forEach(el => cvObservador.observe(el));
+[els.comparativaParcialTable, els.llamadasMesChart, els.respTimesMesChart].forEach(el => cvObservador.observe(el));
 
 function montarGrafica(contenedor, datos, series, prefijo, titulo) {
   contenedor.innerHTML = '<div class="cv-grafica"></div>';
@@ -2500,13 +2511,15 @@ function cifrasGraficaHtml(datos, series) {
     const v = ultimo[serie.id] || 0;
     const antes = previo ? (previo[serie.id] || 0) : null;
     let delta = deltaHtml(v, antes);
+    if (serie.menosEsMejor && previo) delta = deltaTiempoHtml(v, antes);
     if (serie.puntos && previo) {
       const d = Math.round(v - antes);
       delta = d === 0 ? '<span class="delta na">=</span>'
         : '<span class="delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + ' pts</span>';
     }
+    if (ultimo[serie.id] === null || (previo && previo[serie.id] === null)) delta = '<span class="delta na">—</span>';
     return '<div><div class="cv-nom"><i style="background:' + serie.color + '"></i>' + serie.nombre + '</div>' +
-      '<div class="cv-val">' + (serie.detalle || serie.fmt)(v) + '</div>' +
+      '<div class="cv-val">' + (ultimo[serie.id] === null ? '—' : (serie.detalle || serie.fmt)(v)) + '</div>' +
       '<div class="cv-delta">' + delta + (previo ? '<span>vs ' + previo.corto.toLowerCase() + '</span>' : '') + '</div></div>';
   }).join('') + '</div>';
 }
@@ -2514,6 +2527,33 @@ function cifrasGraficaHtml(datos, series) {
 function renderComparativaParcial(datos) {
   els.comparativaParcialStats.innerHTML = cifrasGraficaHtml(datos, CV_ORDEN_CIFRAS.map(id => CV_SERIES.find(x => x.id === id)));
   montarGrafica(els.comparativaParcialTable, datos, CV_SERIES, 'cvVentas', 'Leads entrantes, ganados y monto ganado por mes');
+}
+
+/* ============================== RENDER: Tiempos de respuesta, último semestre (mismo corte de días) ============================== */
+async function cargarTiemposMes(filtros, desdeStr, hastaStr) {
+  const periodos = periodosComparables(desdeStr, hastaStr, COMPARATIVA_PARCIAL_MESES);
+  const num = reporteNum;
+  els.respTimesMesStats.innerHTML = '';
+  els.respTimesMesChart.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>';
+  try {
+    const datos = [];
+    for (const periodo of periodos) { // uno a la vez: no saturar el webhook
+      let r;
+      // El periodo elegido ya está cargado en las pastillas: se reutiliza para que las cifras sean las mismas.
+      if (periodo.date_from === desdeStr && periodo.date_to === hastaStr && respTimesActual) r = respTimesActual;
+      else {
+        const data = await callWebhook({ type: 'leads', view: 'response_times', date_from: periodo.date_from, date_to: periodo.date_to, pipeline_ids: filtros.pipelineIds }, 'barrido', { cache: true });
+        r = resumenTiempos(extractPayload(data, 'por_embudo'));
+      }
+      if (num !== reporteNum) return;
+      datos.push({ label: periodo.label, titulo: periodo.titulo, corto: mesDelPeriodo(periodo), entrantes: r.entrantes, prom: r.prom, pctOk: r.pctOk });
+    }
+    els.respTimesMesStats.innerHTML = cifrasGraficaHtml(datos, ['entrantes', 'prom', 'pctOk'].map(id => CV_SERIES_TIEMPOS.find(x => x.id === id)));
+    montarGrafica(els.respTimesMesChart, datos, CV_SERIES_TIEMPOS, 'cvTiempos', 'Entrantes, promedio de respuesta y atendidos en 5 minutos por mes');
+  } catch (err) {
+    els.respTimesMesChart.innerHTML = '<div class="empty">No se pudo cargar la comparativa: ' + err.message + '</div>';
+    console.error(err);
+  }
 }
 
 /* ============================== RENDER: Llamadas mes a mes (mismo corte de días) ============================== */
@@ -3171,8 +3211,7 @@ function descargarCsvSemana() {
 
 /* ---- Comparativa del periodo seleccionado vs los 2 periodos anteriores (misma duración) ---- */
 let respTimesActual = null;       // resumen del periodo seleccionado
-let respTimesComparativa = null;  // null | 'cargando' | 'error' | [periodo anterior 2, periodo anterior 1]
-let respTimesPeriodoSel = null;   // { desde, hasta }
+let respTimesComparativa = null;  // null | 'cargando' | 'error' | [periodo anterior]
 const MESES_ABREV = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function resumenTiempos(payload) {
@@ -3199,70 +3238,21 @@ function periodosAnteriores(desde, hasta) {
     { desde: desplazarDias(desde, n), hasta: desplazarDias(desde, 1) },
   ];
 }
-function fmtRangoCorto(desde, hasta) {
-  const f = str => { const [y, m, d] = str.split('-').map(Number); return d + ' ' + MESES_ABREV[m - 1] + ' ' + String(y).slice(2); };
-  return desde === hasta ? f(desde) : f(desde) + ' – ' + f(hasta);
-}
-// Puntos porcentuales: más alto es mejor.
-function deltaPuntosHtml(actual, previo) {
-  if (actual == null || previo == null) return '<span class="delta na">—</span>';
-  const d = Math.round((actual - previo) * 10) / 10;
-  if (d === 0) return '<span class="delta na">=</span>';
-  return '<span class="delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ +' : '▼ −') + Math.abs(d) + ' pts</span>';
-}
 
 async function cargarComparativaTiempos(filtros, desde, hasta) {
-  respTimesPeriodoSel = { desde, hasta };
   respTimesComparativa = 'cargando';
-  pintarComparativaTiempos();
+  pintarPastillasTiempos();
   try {
     const datos = [];
-    for (const p of periodosAnteriores(desde, hasta)) { // uno a la vez: no saturar el webhook
-      const data = await callWebhook({ type: 'leads', view: 'response_times', date_from: p.desde, date_to: p.hasta, pipeline_ids: filtros.pipelineIds }, 'barrido', { cache: true });
-      datos.push({ ...p, ...resumenTiempos(extractPayload(data, 'por_embudo')) });
-    }
+    const p = periodosAnteriores(desde, hasta)[1]; // solo el inmediato anterior, para las pastillas
+    const data = await callWebhook({ type: 'leads', view: 'response_times', date_from: p.desde, date_to: p.hasta, pipeline_ids: filtros.pipelineIds }, 'barrido', { cache: true });
+    datos.push({ ...p, ...resumenTiempos(extractPayload(data, 'por_embudo')) });
     respTimesComparativa = datos;
   } catch (err) {
     respTimesComparativa = 'error';
     console.error(err);
   }
-  pintarComparativaTiempos();
-}
-
-function pintarComparativaTiempos() {
-  pintarTablaComparativaTiempos();
   pintarPastillasTiempos();
-}
-
-function pintarTablaComparativaTiempos() {
-  const cont = els.respTimesComparativa;
-  if (!respTimesActual || respTimesComparativa == null) { cont.innerHTML = ''; return; }
-  const titulo = '<h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:4px 0 8px;">Comparativa vs los 2 periodos anteriores</h3>';
-  if (respTimesComparativa === 'cargando') { cont.innerHTML = titulo + '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>'; return; }
-  if (respTimesComparativa === 'error') { cont.innerHTML = titulo + '<div class="empty">No se pudo cargar la comparativa.</div>'; return; }
-
-  const cols = [
-    { nombre: 'Periodo anterior 2', ...respTimesComparativa[0] },
-    { nombre: 'Periodo anterior 1', ...respTimesComparativa[1] },
-    { nombre: 'Periodo seleccionado', ...respTimesPeriodoSel, ...respTimesActual, sel: true },
-  ];
-  const celda = (c, html) => '<td class="num' + (c.sel ? ' col-sel' : '') + '">' + html + '</td>';
-  const prom = c => c.prom == null ? null : c.prom;
-  const filaEntrantes = cols.map(c => celda(c, c.entrantes)).join('');
-  const filaProm = cols.map((c, i) => celda(c, c.prom == null ? '—' : '<span class="numval">' + fmtDuracionCorta(c.prom) + '</span>' + (i > 0 ? ' ' + deltaTiempoHtml(prom(c), prom(cols[i - 1])) : ''))).join('');
-  const filaOk = cols.map((c, i) => celda(c, c.pctOk == null ? '—' : '<span class="numval">' + c.pctOk + '%</span>' + (i > 0 ? ' ' + deltaPuntosHtml(c.pctOk, cols[i - 1].pctOk) : ''))).join('');
-  cont.innerHTML = titulo + `
-    <div class="table-scroll">
-    <table>
-      <thead><tr><th>Métrica</th>${cols.map(c => '<th class="num' + (c.sel ? ' col-sel' : '') + '">' + c.nombre + '<br><span style="font-weight:500; text-transform:none; letter-spacing:0;">' + fmtRangoCorto(c.desde, c.hasta) + '</span></th>').join('')}</tr></thead>
-      <tbody>
-        <tr><td>Entrantes</td>${filaEntrantes}</tr>
-        <tr><td>Promedio (horario laboral)</td>${filaProm}</tr>
-        <tr><td>Atendidos en los primeros 5 min</td>${filaOk}</tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="help" style="margin:8px 0 18px;">Cada periodo anterior dura lo mismo que el seleccionado. En el promedio, menos tiempo es mejor (▼ verde); la variación es contra la columna de su izquierda.</div>`;
 }
 
 /* ---- 4 pastillas del tablero de Tiempos de respuesta (valor del periodo + variación contra el periodo anterior) ---- */
@@ -3306,7 +3296,7 @@ function pintarPastillasTiempos() {
   const r = respTimesActual;
   if (!r) return;
   const comp = respTimesComparativa;
-  const prev = Array.isArray(comp) ? comp[1] : null; // periodo inmediatamente anterior, de la misma duración
+  const prev = Array.isArray(comp) ? comp[0] : null; // periodo inmediatamente anterior, de la misma duración
   const estado = comp === 'error' ? 'Sin comparativa' : 'Comparando…';
   const sinPrev = !prev || !prev.entrantes;
 
@@ -3458,13 +3448,13 @@ function renderTablaTiemposAsesor() {
 
 function renderTiemposRespuesta(payload) {
   const embudos = Object.values(payload.por_embudo || {});
-  if (!embudos.length) { respTimesActual = null; els.respTimesComparativa.innerHTML = ''; els.respTimesStats.innerHTML = ''; els.respTimesAsesorTable.innerHTML = ''; els.respTimesFueraMeta.innerHTML = ''; els.respTimesTable.innerHTML = '<div class="empty">Sin datos en este periodo.</div>'; return; }
+  if (!embudos.length) { respTimesActual = null; els.respTimesMesStats.innerHTML = ''; els.respTimesMesChart.innerHTML = ''; els.respTimesStats.innerHTML = ''; els.respTimesAsesorTable.innerHTML = ''; els.respTimesFueraMeta.innerHTML = ''; els.respTimesTable.innerHTML = '<div class="empty">Sin datos en este periodo.</div>'; return; }
 
   const totalEntrantes = embudos.reduce((s, e) => s + e.leads_entrantes, 0);
 
   respTimesActual = resumenTiempos(payload);
   respTimesComparativa = null;
-  pintarComparativaTiempos();
+  pintarPastillasTiempos();
 
   // Por embudo: entrantes, contactados, promedios y % atendido dentro de la meta (5 min hábiles).
   const fueraPorEmbudo = {};
