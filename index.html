@@ -2732,6 +2732,9 @@ function renderActividadDiaria(payload) {
   }
   dias.reverse(); // el día más reciente arriba
   const suma = campo => dias.reduce((x, d) => x + d[campo], 0);
+  // Misma cifra que el total de la columna "Leads contactados"
+  const pastillas = document.querySelector('#waStats .stats-row');
+  if (pastillas) pastillas.insertAdjacentHTML('afterbegin', statCard('users', 'var(--ink-soft)', 'Leads contactados', n(leadsPeriodo.size), 'Llamados o con mensaje, sin repetir'));
   document.getElementById('actividadDiaria').innerHTML = '<h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:18px 0 8px;">Resumen por día</h3>' + (!dias.length ? '<div class="empty">Sin días con actividad en este periodo.</div>' : `
     <div class="table-scroll">
     <table>
