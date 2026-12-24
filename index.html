@@ -304,6 +304,8 @@
   /* ---------- Calificados: fila de dos columnas ---------- */
   .calif-row { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
   .calif-row > .panel { flex: 1; min-width: 340px; margin-bottom: 0; }
+  .cv-titulo { font-family: var(--display); font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); margin: 26px 0 4px; }
+  .cv-sub { font-size: 13px; color: var(--ink-soft); margin: 0; }
   .cv-kpis { display: flex; flex-wrap: wrap; gap: 14px 52px; margin: 16px 0 10px; }
   .cv-nom { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
   .cv-nom i { width: 10px; height: 10px; border-radius: 50%; }
@@ -1080,6 +1082,10 @@
       <div id="callsStats"></div>
       <div id="callsTableCreador"></div>
       <div class="help" id="callsNota" style="margin-top:10px;"></div>
+      <h3 class="cv-titulo">Llamadas mes a mes</h3>
+      <p class="cv-sub">Los últimos 6 meses, con los mismos días que elegiste arriba. Respeta el filtro de agentes. Cada color tiene su propia escala.</p>
+      <div id="llamadasMesStats"></div>
+      <div id="llamadasMesChart"></div>
       <details><summary>JSON crudo</summary><pre id="rawJsonCalls"></pre></details>
     </div>
     <div class="panel" id="waPanel">
@@ -1298,6 +1304,8 @@ const els = {
   rawJsonLeadsVivos: document.getElementById('rawJsonLeadsVivos'),
   callsPanel: document.getElementById('callsPanel'),
   callsStats: document.getElementById('callsStats'),
+  llamadasMesStats: document.getElementById('llamadasMesStats'),
+  llamadasMesChart: document.getElementById('llamadasMesChart'),
   callsTableCreador: document.getElementById('callsTableCreador'),
   callsNota: document.getElementById('callsNota'),
   rawJsonCalls: document.getElementById('rawJsonCalls'),
@@ -1690,8 +1698,9 @@ els.btnGenerar.addEventListener('click', async (ev) => {
     // Actividad diaria va sola y antes que el resto: pagina cientos de mensajes y, en paralelo con los demás, Kommo responde 429
     setStatus('Tableros principales listos · cargando Actividad diaria…', 'pending');
     await cargarMensajesWa(filtrosSemestre, els.dateFrom.value, els.dateTo.value);
-    // Ventas (comparativa mes a mes) e Iteraciones no se piden aquí: se cargan la primera vez que se abre su pestaña.
+    // Las gráficas mes a mes (Productividad y Ventas) e Iteraciones no se piden aquí: se cargan la primera vez que se abre su pestaña.
     registrarPestanasPerezosas({
+      productividad: [() => cargarLlamadasMes(filtrosSemestre, els.dateFrom.value, els.dateTo.value)],
       ventas: [
         () => cargarComparativaParcial(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
       ],
@@ -1731,9 +1740,9 @@ function pestanaActivaNombre() {
 function prepararPestanasPerezosas() {
   pestanasPerezosas = {};
   const aviso = '<div class="empty">Se cargará al terminar los tableros principales.</div>';
-  [els.comparativaParcialTable,
+  [els.comparativaParcialTable, els.llamadasMesChart,
     document.getElementById('dmsTabla'), document.getElementById('incidenciasTabla')].forEach(el => { if (el) el.innerHTML = aviso; });
-  [els.comparativaParcialStats].forEach(el => { if (el) el.innerHTML = ''; });
+  [els.comparativaParcialStats, els.llamadasMesStats].forEach(el => { if (el) el.innerHTML = ''; });
 }
 function registrarPestanasPerezosas(mapa) {
   pestanasPerezosas = { ...mapa };
@@ -2380,12 +2389,15 @@ async function cargarComparativaParcial(filtros, desdeStr, hastaStr) {
 // "tope" es hasta dónde sube el máximo de cada serie: cada una tiene su escala.
 const CV_SERIES = [
   { id: 'leads', nombre: 'Leads entrantes', color: '#008c7e', tope: 1, fmt: v => v.toLocaleString('es-MX') },
-  { id: 'monto_ganado', nombre: 'Monto ganado', color: '#a86a0c', tope: 0.70, fmt: v => fmtMontoCorto(v) },
+  { id: 'monto_ganado', nombre: 'Monto ganado', color: '#a86a0c', tope: 0.70, fmt: v => fmtMontoCorto(v), detalle: v => '$' + Math.round(v).toLocaleString('es-MX') },
   { id: 'ganado', nombre: 'Ganados', color: '#6a58d6', tope: 0.42, fmt: v => v.toLocaleString('es-MX') },
 ];
 const CV_ORDEN_CIFRAS = ['leads', 'ganado', 'monto_ganado'];
-let cvDatos = null;
-let cvAncho = 0;
+const CV_SERIES_LLAMADAS = [
+  { id: 'salientes', nombre: 'Llamadas salientes', color: '#008c7e', tope: 1, fmt: v => v.toLocaleString('es-MX') },
+  { id: 'tasa', nombre: 'Tasa de contacto efectivo', color: '#a86a0c', tope: 0.70, fmt: v => v + '%', puntos: true },
+  { id: 'porLead', nombre: 'Llamadas por lead', color: '#6a58d6', tope: 0.42, fmt: v => v.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
+];
 
 function mesDelPeriodo(r) {
   const ini = mesCorto(parseFechaLocal(r.date_from));
@@ -2414,50 +2426,51 @@ function cvCurva(p) {
   return trazo;
 }
 
-function dibujarComparativa() {
-  const caja = els.comparativaParcialTable.querySelector('.cv-grafica');
-  if (!caja || !cvDatos || !caja.clientWidth) return;
+// Gráfica mensual de áreas; la usan la comparativa de ventas y el tablero de llamadas.
+function dibujarGrafica(caja) {
+  if (!caja || !caja.cv || !caja.clientWidth) return;
+  const { datos, series, prefijo, titulo } = caja.cv;
   const W = caja.clientWidth;
-  cvAncho = W;
+  caja.cv.ancho = W;
   const chica = W < 560;
   const H = chica ? 270 : 320;
   const margen = chica ? 24 : 36;
   const top = 34, base = H - 40;
-  const xs = cvDatos.map((_, i) => margen + i * (W - margen * 2) / Math.max(1, cvDatos.length - 1));
+  const xs = datos.map((_, i) => margen + i * (W - margen * 2) / Math.max(1, datos.length - 1));
 
   let svg = '';
   for (let k = 0; k <= 4; k++) {
     const y = base - k * (base - top) / 4;
     svg += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" style="stroke:rgba(26,28,32,.09)"/>`;
   }
-  const puntos = CV_SERIES.map(serie => {
-    const max = Math.max(1, ...cvDatos.map(d => d[serie.id]));
-    return cvDatos.map((d, i) => [xs[i], base - d[serie.id] / max * serie.tope * (base - top)]);
+  const puntos = series.map(serie => {
+    const max = Math.max(1, ...datos.map(d => d[serie.id] || 0));
+    return datos.map((d, i) => [xs[i], base - (d[serie.id] || 0) / max * serie.tope * (base - top)]);
   });
-  CV_SERIES.forEach((serie, n) => {
+  series.forEach((serie, n) => {
     const linea = cvCurva(puntos[n]);
-    svg += `<defs><linearGradient id="cvArea${n}" x1="0" y1="0" x2="0" y2="1">
+    svg += `<defs><linearGradient id="${prefijo}${n}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="${serie.color}" stop-opacity=".28"/><stop offset="1" stop-color="${serie.color}" stop-opacity=".02"/>
       </linearGradient></defs>
-      <path d="${linea} L${xs[xs.length - 1]},${base} L${xs[0]},${base} Z" fill="url(#cvArea${n})"/>
+      <path d="${linea} L${xs[xs.length - 1]},${base} L${xs[0]},${base} Z" fill="url(#${prefijo}${n})"/>
       <path d="${linea}" fill="none" stroke="${serie.color}" stroke-width="2.5"/>`;
   });
-  CV_SERIES.forEach((serie, n) => {
+  series.forEach((serie, n) => {
     puntos[n].forEach(([x, y], i) => {
       svg += `<circle cx="${x}" cy="${y}" r="${chica ? 4.5 : 6}" fill="${serie.color}" stroke="#fff" stroke-width="2"/>
-        <circle cx="${x}" cy="${y}" r="13" fill="transparent"><title>${cvDatos[i].titulo} (${cvDatos[i].label}) · ${serie.nombre}: ${serie.id === 'monto_ganado' ? '$' + Math.round(cvDatos[i][serie.id]).toLocaleString('es-MX') : serie.fmt(cvDatos[i][serie.id])}</title></circle>`;
+        <circle cx="${x}" cy="${y}" r="13" fill="transparent"><title>${datos[i].titulo} (${datos[i].label}) · ${serie.nombre}: ${(serie.detalle || serie.fmt)(datos[i][serie.id] || 0)}</title></circle>`;
     });
   });
   // Etiquetas: arriba del punto; si ahí estorba a otra etiqueta o a otro punto, se prueba abajo.
-  cvDatos.forEach((d, i) => {
-    const orden = CV_SERIES.map((serie, n) => ({ serie, y: puntos[n][i][1] })).sort((a, b) => a.y - b.y);
+  datos.forEach((d, i) => {
+    const orden = series.map((serie, n) => ({ serie, y: puntos[n][i][1] })).sort((a, b) => a.y - b.y);
     const puestas = [];
     orden.forEach(o => {
       const libre = c => c >= 10 && c <= base - 10 &&
         puestas.every(q => Math.abs(q - c) >= 20) && orden.every(q => q === o || Math.abs(q.y - c) >= (chica ? 13 : 15));
       const c = [o.y - 16, o.y + 17, o.y - 37, o.y + 38, o.y - 58].find(libre) ?? o.y - 16;
       puestas.push(c);
-      const texto = o.serie.fmt(d[o.serie.id]);
+      const texto = o.serie.fmt(d[o.serie.id] || 0);
       const w = texto.length * (chica ? 6.4 : 7) + (chica ? 10 : 22);
       const x = xs[i];
       svg += `<g style="pointer-events:none"><rect x="${x - w / 2}" y="${c - 9}" width="${w}" height="18" rx="9" fill="#fff" fill-opacity=".92"/>` +
@@ -2466,32 +2479,71 @@ function dibujarComparativa() {
     });
     svg += `<text class="cv-mes" x="${xs[i]}" y="${H - 12}" text-anchor="middle">${d.corto}</text>`;
   });
-  caja.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Leads entrantes, ganados y monto ganado por mes">${svg}</svg>`;
+  caja.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${titulo}">${svg}</svg>`;
 }
 
 // Se redibuja al cambiar el ancho (girar el celular, o abrir la pestaña si cargó estando oculta).
-new ResizeObserver(() => {
-  const caja = els.comparativaParcialTable.querySelector('.cv-grafica');
-  if (caja && caja.clientWidth && caja.clientWidth !== cvAncho) requestAnimationFrame(dibujarComparativa);
-}).observe(els.comparativaParcialTable);
+const cvObservador = new ResizeObserver(entradas => entradas.forEach(e => {
+  const caja = e.target.querySelector('.cv-grafica');
+  if (caja && caja.cv && caja.clientWidth && caja.clientWidth !== caja.cv.ancho) requestAnimationFrame(() => dibujarGrafica(caja));
+}));
+[els.comparativaParcialTable, els.llamadasMesChart].forEach(el => cvObservador.observe(el));
 
-function renderComparativaParcial(datos) {
-  cvDatos = datos;
-  cvAncho = 0;
+function montarGrafica(contenedor, datos, series, prefijo, titulo) {
+  contenedor.innerHTML = '<div class="cv-grafica"></div>';
+  const caja = contenedor.firstChild;
+  caja.cv = { datos, series, prefijo, titulo, ancho: 0 };
+  dibujarGrafica(caja);
+}
+
+// Cifras del último mes contra el anterior. Las tasas se comparan en puntos, no en porcentaje.
+function cifrasGraficaHtml(datos, series) {
   const ultimo = datos[datos.length - 1];
   const previo = datos.length > 1 ? datos[datos.length - 2] : null;
-
-  els.comparativaParcialStats.innerHTML = '<div class="cv-kpis">' + CV_ORDEN_CIFRAS.map(id => {
-    const serie = CV_SERIES.find(x => x.id === id);
-    const cifra = id === 'monto_ganado' ? '$' + Math.round(ultimo[id]).toLocaleString('es-MX') : serie.fmt(ultimo[id]);
+  return '<div class="cv-kpis">' + series.map(serie => {
+    const v = ultimo[serie.id] || 0;
+    const antes = previo ? (previo[serie.id] || 0) : null;
+    let delta = deltaHtml(v, antes);
+    if (serie.puntos && previo) {
+      const d = Math.round(v - antes);
+      delta = d === 0 ? '<span class="delta na">=</span>'
+        : '<span class="delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + Math.abs(d) + ' pts</span>';
+    }
     return '<div><div class="cv-nom"><i style="background:' + serie.color + '"></i>' + serie.nombre + '</div>' +
-      '<div class="cv-val">' + cifra + '</div>' +
-      '<div class="cv-delta">' + deltaHtml(ultimo[id], previo ? previo[id] : null) +
-      (previo ? '<span>vs ' + previo.corto.toLowerCase() + '</span>' : '') + '</div></div>';
+      '<div class="cv-val">' + (serie.detalle || serie.fmt)(v) + '</div>' +
+      '<div class="cv-delta">' + delta + (previo ? '<span>vs ' + previo.corto.toLowerCase() + '</span>' : '') + '</div></div>';
   }).join('') + '</div>';
+}
 
-  els.comparativaParcialTable.innerHTML = '<div class="cv-grafica"></div>';
-  dibujarComparativa();
+function renderComparativaParcial(datos) {
+  els.comparativaParcialStats.innerHTML = cifrasGraficaHtml(datos, CV_ORDEN_CIFRAS.map(id => CV_SERIES.find(x => x.id === id)));
+  montarGrafica(els.comparativaParcialTable, datos, CV_SERIES, 'cvVentas', 'Leads entrantes, ganados y monto ganado por mes');
+}
+
+/* ============================== RENDER: Llamadas mes a mes (mismo corte de días) ============================== */
+async function cargarLlamadasMes(filtros, desdeStr, hastaStr) {
+  const periodos = periodosComparables(desdeStr, hastaStr, COMPARATIVA_PARCIAL_MESES);
+  els.llamadasMesStats.innerHTML = '';
+  els.llamadasMesChart.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>';
+  try {
+    const datos = [];
+    for (const periodo of periodos) { // uno a la vez: no saturar el webhook
+      const data = await callWebhook({ type: 'calls', date_from: periodo.date_from, date_to: periodo.date_to, agent_ids: filtros.agentIds }, 'barrido', { cache: true });
+      const payload = extractPayload(data, 'por_creador');
+      const agentes = Object.values(payload.por_creador || {});
+      const salientes = agentes.reduce((n, a) => n + a.salientes, 0);
+      const efectivas = agentes.reduce((n, a) => n + (a.efectivas || 0), 0);
+      datos.push({
+        label: periodo.label, titulo: periodo.titulo, corto: mesDelPeriodo(periodo),
+        salientes, porLead: payload.llamadas_por_lead || 0, tasa: salientes ? Math.round(efectivas / salientes * 100) : 0,
+      });
+    }
+    els.llamadasMesStats.innerHTML = cifrasGraficaHtml(datos, ['salientes', 'porLead', 'tasa'].map(id => CV_SERIES_LLAMADAS.find(x => x.id === id)));
+    montarGrafica(els.llamadasMesChart, datos, CV_SERIES_LLAMADAS, 'cvLlamadas', 'Llamadas salientes, llamadas por lead y tasa de contacto efectivo por mes');
+  } catch (err) {
+    els.llamadasMesChart.innerHTML = '<div class="empty">No se pudo cargar la gráfica de llamadas: ' + err.message + '</div>';
+    console.error(err);
+  }
 }
 
 function nombreAgente(id) {
