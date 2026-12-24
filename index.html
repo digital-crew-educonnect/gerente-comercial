@@ -334,12 +334,7 @@
   .sem-card.naranja { --sem-color: #d98e0b; --sem-tint: rgba(217,142,11,.16); --sem-ink: #8a5a00; }
   .sem-card.rojo { --sem-color: #d93a3a; --sem-tint: rgba(217,58,58,.12); --sem-ink: #b42318; }
   .sem-card.gris { --sem-color: #9aa1ab; --sem-tint: var(--surface-2); --sem-ink: var(--ink-soft); }
-  .sem-top { display: flex; align-items: center; gap: 14px; }
-  .sem-ico { width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--sem-color); color: #fff; box-shadow: 0 0 0 8px var(--sem-tint); margin: 4px 6px 4px 4px; }
-  .sem-ico svg { width: 26px; height: 26px; }
-  .sem-estado { min-width: 0; }
   .sem-etiqueta { display: block; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sem-ink); }
-  .sem-palabra { display: block; font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.15; color: var(--ink); }
   .sem-nombre { margin-top: 18px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
   .sem-valor { font-family: var(--display); font-size: 36px; font-weight: 700; line-height: 1.1; color: var(--ink); margin-top: 2px; letter-spacing: -.01em; }
   .sem-valor small { font-size: 15px; font-weight: 500; color: var(--ink-soft); margin-left: 6px; letter-spacing: 0; }
@@ -667,12 +662,8 @@
   .sem-card.rojo { background: var(--grad-rojo); }
   .sem-card.naranja { background: var(--grad-naranja); }
   .sem-card::before { content: none; }
-  .sem-card :is(.sem-etiqueta, .sem-palabra, .sem-nombre, .sem-valor, .sem-valor small, .sem-detalle, .sem-detalle b) { color: #fff; }
-  .sem-top { gap: 10px; justify-content: space-between; flex-direction: row-reverse; }
-  .sem-ico { width: 40px; height: 40px; margin: 0; background: rgba(255,255,255,.18); box-shadow: none; }
-  .sem-ico svg { width: 20px; height: 20px; }
+  .sem-card :is(.sem-etiqueta, .sem-nombre, .sem-valor, .sem-valor small, .sem-detalle, .sem-detalle b) { color: #fff; }
   .sem-etiqueta { display: inline-block; font-family: var(--mono); font-weight: 500; font-size: 10px; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28); }
-  .sem-palabra { font-size: 15px; font-weight: 500; margin-top: 6px; }
   .sem-nombre { margin-top: 20px; font-weight: 500; font-size: 14px; }
   .sem-valor { font-size: 66px; font-weight: 500; letter-spacing: -.055em; line-height: 1; margin-top: 8px; }
   .sem-valor small { display: block; margin: 6px 0 0; font-size: 14px; letter-spacing: 0; line-height: 1.3; }
@@ -797,10 +788,8 @@
     backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%);
   }
   .sem-card { position: relative; }
-  .sem-card .sem-top { flex-direction: row; justify-content: flex-start; align-items: center; margin-top: 18px; }
-  .sem-card .sem-palabra { margin-top: 0; }
   .sem-card .sem-detalle { flex: 1; }
-  .sem-card .sem-nombre { min-height: 2.9em; line-height: 1.4; }
+  .sem-card .sem-nombre { margin-top: 28px; min-height: 2.9em; line-height: 1.4; }
   .sem-final { white-space: nowrap; }
   .sem-globo { white-space: normal; }
   .sem-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 2px; vertical-align: -2px; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; font-size: 10px; font-weight: 700; cursor: help; }
@@ -3962,15 +3951,8 @@ const SEM_UMBRALES = {
 };
 function nivelMayor(v, verde, naranja) { return v >= verde ? 'verde' : (v >= naranja ? 'naranja' : 'rojo'); }
 function nivelMenor(v, verde, naranja) { return v <= verde ? 'verde' : (v <= naranja ? 'naranja' : 'rojo'); }
-const SEM_TEXTO = { verde: 'Verde', naranja: 'Naranja', rojo: 'Rojo', gris: 'Sin datos' };
-const SEM_ESTADO = { verde: 'Saludable', naranja: 'Alerta', rojo: 'Crítico', gris: 'Pendiente' };
+const SEM_TEXTO = { verde: 'Saludable', naranja: 'Requiere atención', rojo: 'Crítico', gris: 'Sin datos' };
 const SEM_ACCION = { verde: 'Sigue así', naranja: 'Investiga', rojo: 'Actúa ya', gris: 'Ver tablero' };
-const SEM_ICONO = {
-  verde: '<polyline points="20 6 9 17 4 12"/>',
-  naranja: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-  rojo: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-  gris: '<circle cx="12" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
-};
 const nMx = v => Math.round(v).toLocaleString('es-MX');
 
 // "12–31 oct" si es el mismo mes; "28 oct – 5 nov" si cruza de mes.
@@ -3987,8 +3969,7 @@ function irATablero(tab, panelId) {
 
 function semCard({ nombre, nivel, valor, detalle, regla, ajuste, tab, panel }) {
   return '<div class="sem-card ' + nivel + '">' +
-    '<div class="sem-top"><span class="sem-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + SEM_ICONO[nivel] + '</svg></span>' +
-    '<span class="sem-estado"><span class="sem-etiqueta">' + SEM_TEXTO[nivel] + '</span><span class="sem-palabra">' + SEM_ESTADO[nivel] + '</span></span></div>' +
+    '<span class="sem-etiqueta">' + SEM_TEXTO[nivel] + '</span>' +
     '<div class="sem-nombre">' + nombre.replace(/\S+$/, '') + '<span class="sem-final">' + nombre.match(/\S+$/)[0] + ' <span class="sem-tip" tabindex="0" role="button" aria-label="Ver rangos del semáforo: ' + regla + '">i</span>' +
     '<span class="sem-globo" role="tooltip">' + regla.split(' · ').join('<br>') + (ajuste ? '<br><br>' + ajuste : '') + '</span></span></div>' +
     '<div class="sem-valor">' + valor + '</div>' +
