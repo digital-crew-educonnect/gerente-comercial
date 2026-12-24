@@ -419,9 +419,6 @@
   .res-tag.en_plazo { color: var(--ink-faint); background: var(--surface-2); }
   .incons-list { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--ink-soft); min-width: 260px; }
   .incons-list b { color: var(--c-loss); font-weight: 600; }
-  .proto-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 4px; }
-  .proto-head h3 { margin: 0 !important; }
-  .proto-head .export-btn { margin-left: auto; }
   .seg-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--ink-faint); align-items: center; }
   .period-badge {
     margin-left: auto; font-size: 11.5px; font-family: var(--mono); color: var(--ink-soft);
@@ -656,6 +653,11 @@
   .stat-card[style*="c-positive"] .stat-icon, .stat-card[style*="c-loss"] .stat-icon { background: rgba(255,255,255,.18); }
   .stat-card[style*="c-positive"] .stat-icon svg, .stat-card[style*="c-loss"] .stat-icon svg { stroke: #fff; }
   .stats-row > .stat-card.plain:first-child .delta { background: #fff; }
+  /* Conversión dentro del embudo: seis tarjetas en dos filas de tres */
+  @media (min-width: 641px) { #resultsStats .stats-row, #resumenConvStats .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* "Entrantes" va siempre en el melón de la marca, el del punto del logo */
+  #respTimesStats .stat-card.melon { background: #f3c6b3; }
+  #respTimesStats .stat-card.melon :is(.stat-label, .stat-value, .stat-sub, .sub-line) { color: var(--ink); }
 
   /* En paneles de media columna las tarjetas van apiladas para que las cifras grandes no se corten */
   .calif-row .stat-card { flex-direction: column; align-items: flex-start; gap: 10px; border-radius: var(--radius-md); padding: 14px; min-width: 0; }
@@ -1034,7 +1036,7 @@
         <div class="panel-icon" id="iconSemana"></div>
         <div class="panel-title"><h2>Seguimiento en la primera semana</h2><p class="panel-sub">Todos los leads entrantes que se queden en la parte alta del embudo, requieren 5 toques en máximo 10 días hábiles, en horario de trabajo. Eso ayuda a calificar y descalificar de forma efectiva.</p></div>
       </div>
-      <p class="help"><b style="color:var(--ink-soft)">Objetivo: 5 toques en máximo 10 días hábiles</b><br>Parámetro: solo aplica a los leads que se quedan en la parte alta del embudo, es decir, los que hoy están en Contactado/Frío o Respondió/Calificando y los que se descalificaron habiendo pasado por ahí sin llegar nunca a una etapa posterior (cotización, calificado, etc.). En Agentes de venta la parte alta incluye también Prospectar y Contactado. Los 10 días hábiles se miden en horario de trabajo (lunes a viernes de 9:00 a 18:00, sin días festivos oficiales: 10 jornadas de 9 h desde que se creó el lead), igual que en el protocolo de seguimiento. Un toque (seguimiento) es un día calendario distinto del día del primer contacto, dentro de esa ventana, en el que un usuario envió al menos un mensaje saliente o hizo una llamada saliente; también cuentan los mensajes que el asesor manda desde su teléfono con WhatsApp Lite. Varios mensajes o llamadas el mismo día cuentan como uno. Se evalúa a los leads que ya cumplieron sus 10 días hábiles, incluidos los que se descalificaron dentro de ellos. Quedan fuera de la regla y van en una lista aparte, con su número de toques y sus Notas de descalificación, los leads descalificados por <em>Proyecto en standby</em> o <em>Baja calidad/No buscaba el servicio</em>. Los descalificados por <em>No ofrecemos el servicio</em>, <em>Optout</em> o <em>Prueba</em> no se consideran. Los demás descalificados (Sin respuesta, Sin presupuesto, sin motivo, etc.) sí se evalúan con los toques que recibieron. Tampoco se evalúa a los leads atendidos (con una llamada, nota o mensaje en la tarjeta) y descalificados el mismo día en que llegaron. Los que avanzaron más allá de Respondió/Calificando, se ganaron o nunca salieron de Leads entrantes quedan fuera. Audita los embudos Web Edu/DC, Talleres de venta, Agentes de venta y Campañas publicitarias y respeta los filtros de embudos, agentes y etiquetas.</p>
+      <p class="help"><b style="color:var(--ink-soft)">Objetivo: 5 toques en máximo 10 días hábiles</b><br>Parámetro: solo aplica a los leads que se quedan en la parte alta del embudo, es decir, los que hoy están en Contactado/Frío o Respondió/Calificando y los que se descalificaron habiendo pasado por ahí sin llegar nunca a una etapa posterior (cotización, calificado, etc.). En Agentes de venta la parte alta incluye también Prospectar y Contactado. Los 10 días hábiles se miden en horario de trabajo (lunes a viernes de 9:00 a 18:00, sin días festivos oficiales: 10 jornadas de 9 h desde que se creó el lead). Un toque (seguimiento) es un día calendario distinto del día del primer contacto, dentro de esa ventana, en el que un usuario envió al menos un mensaje saliente o hizo una llamada saliente; también cuentan los mensajes que el asesor manda desde su teléfono con WhatsApp Lite. Varios mensajes o llamadas el mismo día cuentan como uno. Se evalúa a los leads que ya cumplieron sus 10 días hábiles, incluidos los que se descalificaron dentro de ellos. Quedan fuera de la regla y van en una lista aparte, con su número de toques y sus Notas de descalificación, los leads descalificados por <em>Proyecto en standby</em> o <em>Baja calidad/No buscaba el servicio</em>. Los descalificados por <em>No ofrecemos el servicio</em>, <em>Optout</em> o <em>Prueba</em> no se consideran. Los demás descalificados (Sin respuesta, Sin presupuesto, sin motivo, etc.) sí se evalúan con los toques que recibieron. Tampoco se evalúa a los leads atendidos (con una llamada, nota o mensaje en la tarjeta) y descalificados el mismo día en que llegaron. Los que avanzaron más allá de Respondió/Calificando, se ganaron o nunca salieron de Leads entrantes quedan fuera. Audita los embudos Web Edu/DC, Talleres de venta, Agentes de venta y Campañas publicitarias y respeta los filtros de embudos, agentes y etiquetas.</p>
       <div id="semanaStats"></div>
       <div class="semana-grid" id="semanaGrid" hidden>
         <div><h3>Toques en los primeros 10 días hábiles</h3><div id="semanaBars"></div></div>
@@ -1044,22 +1046,6 @@
       <div id="semanaTabla"></div>
       <div id="semanaDescalTabla"></div>
       <details><summary>JSON crudo</summary><pre id="rawJsonSemana"></pre></details>
-    </div>
-    <div class="panel" id="protocoloPanel">
-      <div class="panel-head">
-        <div class="panel-icon" id="iconProtocolo"></div>
-        <div class="panel-title"><h2>Cumplimiento del protocolo de seguimiento</h2><p class="panel-sub">Mide que el equipo esté ejecutando el manual de ventas al pie de la letra.</p></div>
-      </div>
-      <p class="help"><b style="color:var(--ink-soft)">1. Seguimientos — etapa Contactado/Frío:</b> 5 seguimientos en menos de 10 días hábiles, medidos con las etiquetas "seguimiento 1" a "seguimiento 5": la 1 dentro de las primeras 24 horas hábiles desde que se creó el lead, la 2 dentro de 48 horas hábiles, y la 3, 4 y 5 a más tardar 10 días hábiles (90 horas hábiles) después de su creación. Evalúa los leads creados en el rango de fechas de arriba que pasaron por Contactado/Frío (en algunos embudos se llama CONTACTADO/PROSPECTAR o Prospectar), aunque hoy estén en otra etapa del embudo; junto a cada lead se muestra su etapa actual. No se evalúan los leads atendidos (con una llamada, nota o mensaje en la tarjeta) y descalificados el mismo día en que llegaron, ni los descalificados por Optout o Prueba. Se reportan solo los que no cumplen y queda documentado el detalle de cada inconsistencia (se puede exportar a CSV).<br><b style="color:var(--ink-soft)">2. Enviar cotización:</b> desde que el lead se movió a esa etapa no pueden pasar más de 24 horas hábiles; debe pasar a Cotización enviada. Es una foto de hoy: no depende del rango de fechas. <b style="color:var(--ink-soft)">Horario que se audita:</b> solo lunes a viernes de 9:00 a 18:00 (hora local); las noches, los fines de semana y los días festivos oficiales de descanso obligatorio (1 ene, 1.er lunes de feb, 3.er lunes de mar, 1 may, 16 sep, 3.er lunes de nov, 1 oct cada seis años y 25 dic; art. 74 de la LFT) no cuentan para ningún plazo. Ambas reglas respetan el filtro de embudos, agentes y etiquetas. Solo se auditan los embudos Web Edu/DC, Talleres de venta, Agentes de venta y Campañas publicitarias (en las dos reglas); el resto, incluido Prospección en frío, queda fuera.</p>
-      <h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:6px 0 8px;">1. Seguimientos — Contactado/Frío</h3>
-      <div id="protocoloStats"></div>
-      <div id="protocoloTable"></div>
-      <div id="protocoloEvaluados"></div>
-      <h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:30px 0 8px;">2. Enviar cotización — máximo 24 horas hábiles en la etapa</h3>
-      <div id="cotizacionStats"></div>
-      <div id="cotizacionTable"></div>
-      <div class="help" id="protocoloNota" style="margin-top:10px;"></div>
-      <details><summary>JSON crudo</summary><pre id="rawJsonProtocolo"></pre></details>
     </div>
     <div class="panel">
       <div class="panel-head">
@@ -1248,7 +1234,6 @@ paintIcon('iconLlamadas', 'phone', 'var(--ink-soft)');
 paintIcon('iconWa', 'arrowUpRight', 'var(--ink-soft)');
 paintIcon('iconDms', 'users', 'var(--ink-soft)');
 paintIcon('iconIncidencias', 'target', 'var(--ink-soft)');
-paintIcon('iconProtocolo', 'checkCircle', 'var(--ink-soft)');
 paintIcon('iconSemana', 'users', 'var(--ink-soft)');
 paintIcon('iconTiempos', 'zap', 'var(--ink-soft)');
 paintIcon('iconLeadsCalifLista', 'users', 'var(--c-positive)');
@@ -1311,9 +1296,6 @@ const els = {
   rawJsonCalls: document.getElementById('rawJsonCalls'),
   respTimesPanel: document.getElementById('respTimesPanel'),
   respTimesStats: document.getElementById('respTimesStats'),
-  protocoloStats: document.getElementById('protocoloStats'),
-  protocoloTable: document.getElementById('protocoloTable'),
-  protocoloEvaluados: document.getElementById('protocoloEvaluados'),
   semaforoGrid: document.getElementById('semaforoGrid'),
   atenderLista: document.getElementById('atenderLista'),
   embudoPeriodoTitulo: document.getElementById('embudoPeriodoTitulo'),
@@ -1327,10 +1309,6 @@ const els = {
   semanaDescalTabla: document.getElementById('semanaDescalTabla'),
   semanaAsesorTabla: document.getElementById('semanaAsesorTabla'),
   rawJsonSemana: document.getElementById('rawJsonSemana'),
-  protocoloNota: document.getElementById('protocoloNota'),
-  cotizacionStats: document.getElementById('cotizacionStats'),
-  cotizacionTable: document.getElementById('cotizacionTable'),
-  rawJsonProtocolo: document.getElementById('rawJsonProtocolo'),
   respTimesComparativa: document.getElementById('respTimesComparativa'),
   respTimesTable: document.getElementById('respTimesTable'),
   respTimesFueraMeta: document.getElementById('respTimesFueraMeta'),
@@ -1710,7 +1688,6 @@ els.btnGenerar.addEventListener('click', async (ev) => {
       cargarLeadsCampanas(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
       cargarGanados(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
       cargarLeadsVivos(filtrosSemestre),
-      cargarProtocolo(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
       cargarSeguimientoSemanal(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
       cargarComparativaTiempos(filtrosSemestre, els.dateFrom.value, els.dateTo.value),
     ];
@@ -1970,6 +1947,10 @@ function renderResultados(payload) {
 
   els.resultsStats.innerHTML = '<div class="stats-row">' +
     statCard('layers', 'var(--ink-soft)', 'Total leads', totales.total) +
+    statCard('phone', 'var(--ink-soft)', 'Entrante → contacto efectivo', pct(totales.efectivo, totales.total),
+      totales.efectivo + ' de ' + totales.total + ' leads · todos los embudos') +
+    statCard('target', 'var(--ink-soft)', 'Entrante → cotización', pct(totales.cotizacion, totales.total),
+      totales.cotizacion + ' de ' + totales.total + ' leads · todos los embudos') +
     statCard('checkCircle', 'var(--c-positive)', 'Ganados', totales.ganado, pct(totales.ganado, totales.total) + ' de conversión') +
     statCard('dollar', 'var(--ink-soft)', 'Monto ganado', '$' + totales.monto_ganado.toLocaleString('es-MX', {maximumFractionDigits:0})) +
     statCard('xCircle', 'var(--c-loss)', 'Descalificados', totales.perdido) +
@@ -2785,279 +2766,11 @@ function fmtDuracionCorta(segundos) {
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
 }
-/* ============================== RENDER: Cumplimiento del protocolo de seguimiento ============================== */
-let protocoloData = [];
-let protocoloPage = 1;
-const PROTOCOLO_PAGE_SIZE = 10;
-let protocoloPeriodo = null;
-let protocoloEvaluadosData = null;
-let protocoloEvaluadosPage = 1;
-let protocoloEvaluadosFiltro = '';
-const PROTOCOLO_EVALUADOS_PAGE_SIZE = 25;
-
-async function cargarProtocolo(filtros, desde, hasta) {
-  els.protocoloTable.innerHTML = '<div class="empty loading"><span class="spinner" aria-hidden="true"></span>Cargando…</div>';
-  els.protocoloStats.innerHTML = '';
-  els.protocoloEvaluados.innerHTML = '';
-  els.cotizacionStats.innerHTML = '';
-  els.cotizacionTable.innerHTML = '';
-  els.protocoloNota.textContent = '';
-  try {
-    const data = await callWebhook({
-      type: 'leads', view: 'protocol_followups', date_from: desde, date_to: hasta,
-      pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: filtros.tagIds,
-    });
-    renderProtocolo(extractPayload(data, 'resumen'));
-    els.rawJsonProtocolo.textContent = JSON.stringify(data, null, 2);
-  } catch (err) {
-    els.protocoloTable.innerHTML = '<div class="empty">No se pudo cargar el protocolo: ' + err.message + '</div>';
-    console.error(err);
-  }
-}
-
-function renderProtocolo(payload) {
-  const r = payload.resumen;
-  const pct = n => r.evaluados ? Math.round((n / r.evaluados) * 100) + '%' : '0%';
-  els.protocoloStats.innerHTML = '<div class="stats-row">' +
-    statCard('layers', 'var(--ink-soft)', 'Leads evaluados', r.evaluados, 'Pasaron por Contactado/Frío') +
-    statCard('checkCircle', 'var(--c-positive)', 'Cumplen', r.cumplen, pct(r.cumplen) + ' de los evaluados') +
-    statCard('xCircle', 'var(--c-loss)', 'No cumplen', r.incumplen, pct(r.incumplen) + ' de los evaluados') +
-    statCard('clock', 'var(--ink-soft)', 'En plazo', r.en_curso, 'Aún sin ningún plazo vencido') +
-    '</div>';
-  els.protocoloNota.textContent = payload.nota_metodologica || '';
-  protocoloData = payload.leads_incumplen || [];
-  protocoloPage = 1;
-  protocoloPeriodo = payload.periodo || null;
-  protocoloEvaluadosData = Array.isArray(payload.leads_evaluados) ? payload.leads_evaluados : null;
-  protocoloEvaluadosPage = 1;
-  protocoloEvaluadosFiltro = '';
-  renderProtocoloPagina();
-  renderProtocoloEvaluados();
-  renderCotizacion(payload.cotizacion);
-}
-
-let cotizacionData = [];
-let cotizacionPage = 1;
-
-function fmtHorasEtapa(h) {
-  return Math.round(h) + ' h hábiles';
-}
-
-function renderCotizacion(c) {
-  if (!c) { els.cotizacionStats.innerHTML = ''; els.cotizacionTable.innerHTML = ''; return; }
-  els.cotizacionStats.innerHTML = '<div class="stats-row">' +
-    statCard('layers', 'var(--ink-soft)', 'En Enviar cotización', c.resumen.en_etapa) +
-    statCard('checkCircle', 'var(--c-positive)', 'Dentro de 24 h hábiles', c.resumen.en_plazo, 'Cumplen') +
-    statCard('xCircle', 'var(--c-loss)', 'Más de 24 h hábiles', c.resumen.incumplen, 'No cumplen: siguen en la etapa') +
-    '</div>';
-  cotizacionData = c.leads_incumplen || [];
-  cotizacionPage = 1;
-  renderCotizacionPagina();
-}
-
-function renderCotizacionPagina() {
-  const total = cotizacionData.length;
-  if (!total) { els.cotizacionTable.innerHTML = '<div class="empty">Ningún lead lleva más de 24 horas hábiles en Enviar cotización.</div>'; return; }
-  const totalPages = Math.max(1, Math.ceil(total / PROTOCOLO_PAGE_SIZE));
-  if (cotizacionPage > totalPages) cotizacionPage = totalPages;
-  const start = (cotizacionPage - 1) * PROTOCOLO_PAGE_SIZE;
-  const items = cotizacionData.slice(start, start + PROTOCOLO_PAGE_SIZE);
-  const rows = items.map(l => {
-    const responsable = nombreAgente(l.responsible_user_id);
-    return `
-    <tr>
-      <td>${leadLinkHtml(l.lead_id, escHtml(l.nombre))}</td>
-      <td>${embudoPillHtml(l.embudo)}</td>
-      <td><span class="person-cell">${avatarHtml(responsable)}${escHtml(responsable)}</span></td>
-      <td>${fmtFechaHoraMx(l.entro_etapa_ts)}</td>
-      <td class="num"><span class="numval" style="color:var(--c-loss);">${fmtHorasEtapa(l.horas_en_etapa)}</span></td>
-    </tr>`;
-  }).join('');
-  els.cotizacionTable.innerHTML = `
-    <h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; margin:18px 0 4px; letter-spacing:-.005em;">Leads atorados en Enviar cotización por más de 24 horas hábiles (${total})</h3>
-    <div class="table-scroll">
-    <table>
-      <thead><tr><th>Lead</th><th>Embudo</th><th>Responsable</th><th>Entró a Enviar cotización</th><th class="num">Tiempo en la etapa (horario hábil)</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    </div>
-    <div class="pager">
-      <span class="pager-info">Mostrando ${items.length} de ${total} leads</span>
-      <div class="pager-controls">
-        <button type="button" class="pager-btn" id="cotizacionPrev" ${cotizacionPage <= 1 ? 'disabled' : ''} aria-label="Anterior">‹</button>
-        <span class="pager-page">${cotizacionPage}</span>
-        <button type="button" class="pager-btn" id="cotizacionNext" ${cotizacionPage >= totalPages ? 'disabled' : ''} aria-label="Siguiente">›</button>
-      </div>
-    </div>`;
-  document.getElementById('cotizacionPrev').addEventListener('click', () => { cotizacionPage--; renderCotizacionPagina(); });
-  document.getElementById('cotizacionNext').addEventListener('click', () => { cotizacionPage++; renderCotizacionPagina(); });
-}
-
-function chipsSeguimientos(seguimientos) {
-  const nombreEstado = { a_tiempo: 'a tiempo', tarde: 'fuera de plazo', falta: 'falta (plazo vencido)', en_plazo: 'aún en plazo' };
-  return '<span class="seg-chips">' + seguimientos.map(sg => {
-    const detalle = 'Seguimiento ' + sg.n + ': ' + nombreEstado[sg.estado] + (sg.ts ? ' · puesto ' + fmtFechaHoraMx(sg.ts) : '') + ' · límite ' + fmtFechaHoraMx(sg.limite_ts);
-    return '<span class="seg-chip ' + sg.estado + '" title="' + detalle + '">' + sg.n + '</span>';
-  }).join('') + '</span>';
-}
-
-function renderProtocoloPagina() {
-  const total = protocoloData.length;
-  const titulo = `<div class="proto-head"><h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; letter-spacing:-.005em;">Leads que no cumplieron el protocolo de seguimientos (${total})</h3>` +
-    (total ? `<button type="button" class="export-btn" id="protocoloExportIncumplen"><span class="ico-dl"></span><span>Exportar inconsistencias (CSV)</span></button>` : '') + `</div>`;
-  if (!total) { els.protocoloTable.innerHTML = titulo + '<div class="empty">Ningún lead incumple el protocolo de seguimientos en este periodo.</div>'; return; }
-  const totalPages = Math.max(1, Math.ceil(total / PROTOCOLO_PAGE_SIZE));
-  if (protocoloPage > totalPages) protocoloPage = totalPages;
-  const start = (protocoloPage - 1) * PROTOCOLO_PAGE_SIZE;
-  const items = protocoloData.slice(start, start + PROTOCOLO_PAGE_SIZE);
-  const rows = items.map(l => {
-    const responsable = nombreAgente(l.responsible_user_id);
-    return `
-    <tr>
-      <td>${leadLinkHtml(l.lead_id, escHtml(l.nombre))}</td>
-      <td>${embudoPillHtml(l.embudo)}</td>
-      <td>${escHtml(l.etapa)}</td>
-      <td><span class="person-cell">${avatarHtml(responsable)}${escHtml(responsable)}</span></td>
-      <td>${fmtFechaHoraMx(l.creado_ts)}</td>
-      <td>${chipsSeguimientos(l.seguimientos)}</td>
-      <td>${inconsistenciasHtml(l)}</td>
-    </tr>`;
-  }).join('');
-  els.protocoloTable.innerHTML = titulo + `
-    <div class="table-scroll">
-    <table>
-      <thead><tr><th>Lead</th><th>Embudo</th><th>Etapa actual</th><th>Responsable</th><th>Creado</th><th>Seguimientos 1–5</th><th>Inconsistencias</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    </div>
-    <div class="seg-legend">
-      <span><span class="seg-chip a_tiempo" style="width:18px;height:18px;font-size:10px;">✓</span> a tiempo</span>
-      <span><span class="seg-chip tarde" style="width:18px;height:18px;font-size:10px;">!</span> fuera de plazo</span>
-      <span><span class="seg-chip falta" style="width:18px;height:18px;font-size:10px;">×</span> falta, plazo vencido</span>
-      <span><span class="seg-chip en_plazo" style="width:18px;height:18px;font-size:10px;">·</span> aún en plazo</span>
-      <span>Pasa el cursor sobre cada número para ver fechas y límite.</span>
-    </div>
-    <div class="pager">
-      <span class="pager-info">Mostrando ${items.length} de ${total} leads</span>
-      <div class="pager-controls">
-        <button type="button" class="pager-btn" id="protocoloPrev" ${protocoloPage <= 1 ? 'disabled' : ''} aria-label="Anterior">‹</button>
-        <span class="pager-page">${protocoloPage}</span>
-        <button type="button" class="pager-btn" id="protocoloNext" ${protocoloPage >= totalPages ? 'disabled' : ''} aria-label="Siguiente">›</button>
-      </div>
-    </div>`;
-  document.getElementById('protocoloPrev').addEventListener('click', () => { protocoloPage--; renderProtocoloPagina(); });
-  document.getElementById('protocoloNext').addEventListener('click', () => { protocoloPage++; renderProtocoloPagina(); });
-  conectarExportProtocolo(els.protocoloTable);
-}
-
-/* ---- Documentación de inconsistencias y de los leads evaluados ---- */
-function fmtHrsHab(h) { return (Math.round((h || 0) * 10) / 10).toLocaleString('es-MX') + ' h háb.'; }
 function fmtFechaHoraAnio(ts) {
   if (ts == null) return '';
   return new Date(ts * 1000).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 }
-// Una línea por seguimiento fuera de plazo o faltante (sin HTML; sirve para pantalla y CSV).
-function inconsistenciasLead(l, conAnio) {
-  const f = conAnio ? fmtFechaHoraAnio : fmtFechaHoraMx;
-  return (l.seguimientos || []).filter(sg => sg.estado === 'tarde' || sg.estado === 'falta').map(sg => {
-    const extra = sg.retraso_horas_habiles != null ? ' · retraso ' + fmtHrsHab(sg.retraso_horas_habiles) : '';
-    return sg.estado === 'tarde'
-      ? 'Seguimiento ' + sg.n + ' fuera de plazo: puesto ' + f(sg.ts) + ' · límite ' + f(sg.limite_ts) + extra
-      : 'Seguimiento ' + sg.n + ' sin registrar: venció ' + f(sg.limite_ts) + extra;
-  });
-}
-function inconsistenciasHtml(l) {
-  const lineas = inconsistenciasLead(l, false);
-  if (!lineas.length) return '<span style="color:var(--ink-faint);">—</span>';
-  return '<div class="incons-list">' + lineas.map(t => '<span>' + escHtml(t) + '</span>').join('') + '</div>';
-}
-const RESULTADO_TXT = { incumple: 'No cumple', cumple: 'Cumple', en_plazo: 'En plazo' };
-
-function descargarCsvProtocolo(lista, nombre) {
-  if (!lista || !lista.length) return;
-  const cab = ['ID lead', 'Lead', 'Enlace Kommo', 'Embudo', 'Etapa actual', 'Responsable', 'Creado', 'Resultado'];
-  for (let n = 1; n <= 5; n++) cab.push('Seg ' + n + ' estado', 'Seg ' + n + ' puesto', 'Seg ' + n + ' límite');
-  cab.push('Inconsistencias');
-  const estadoTxt = { a_tiempo: 'A tiempo', tarde: 'Fuera de plazo', falta: 'Falta (plazo vencido)', en_plazo: 'Aún en plazo' };
-  const filas = [cab];
-  lista.forEach(l => {
-    const fila = [l.lead_id, l.nombre, kommoLeadUrl(l.lead_id), l.embudo, l.etapa, nombreAgente(l.responsible_user_id), fmtFechaHoraAnio(l.creado_ts), RESULTADO_TXT[l.resultado] || 'No cumple'];
-    (l.seguimientos || []).forEach(sg => fila.push(estadoTxt[sg.estado] || sg.estado, fmtFechaHoraAnio(sg.ts), fmtFechaHoraAnio(sg.limite_ts)));
-    fila.push(inconsistenciasLead(l, true).join(' | '));
-    filas.push(fila);
-  });
-  const csv = filas.map(f => f.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const per = protocoloPeriodo ? protocoloPeriodo.from + '_a_' + protocoloPeriodo.to : 'actual';
-  a.href = url;
-  a.download = nombre + '_' + per + '.csv';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-function conectarExportProtocolo(contenedor) {
-  const bi = contenedor.querySelector('#protocoloExportIncumplen');
-  if (bi) { paintIcon2(bi.querySelector('.ico-dl')); bi.addEventListener('click', () => descargarCsvProtocolo(protocoloData, 'protocolo_inconsistencias')); }
-  const be = contenedor.querySelector('#protocoloExportEvaluados');
-  if (be) { paintIcon2(be.querySelector('.ico-dl')); be.addEventListener('click', () => descargarCsvProtocolo(protocoloEvaluadosData, 'protocolo_leads_evaluados')); }
-}
 function paintIcon2(el) { if (el) el.innerHTML = icon('download', 'var(--ink)', 20); }
-
-function renderProtocoloEvaluados() {
-  // Si el backend aún no manda el listado completo, el bloque simplemente no aparece.
-  if (!protocoloEvaluadosData) { els.protocoloEvaluados.innerHTML = ''; return; }
-  const todos = protocoloEvaluadosData;
-  const lista = protocoloEvaluadosFiltro ? todos.filter(l => l.resultado === protocoloEvaluadosFiltro) : todos;
-  const total = lista.length;
-  const totalPages = Math.max(1, Math.ceil(total / PROTOCOLO_EVALUADOS_PAGE_SIZE));
-  if (protocoloEvaluadosPage > totalPages) protocoloEvaluadosPage = totalPages;
-  const start = (protocoloEvaluadosPage - 1) * PROTOCOLO_EVALUADOS_PAGE_SIZE;
-  const items = lista.slice(start, start + PROTOCOLO_EVALUADOS_PAGE_SIZE);
-  const cuenta = r => todos.filter(l => l.resultado === r).length;
-  const opc = (v, t) => `<option value="${v}"${protocoloEvaluadosFiltro === v ? ' selected' : ''}>${t}</option>`;
-  const rows = items.map(l => {
-    const responsable = nombreAgente(l.responsible_user_id);
-    return `
-    <tr>
-      <td>${leadLinkHtml(l.lead_id, escHtml(l.nombre))}</td>
-      <td>${embudoPillHtml(l.embudo)}</td>
-      <td>${escHtml(l.etapa)}</td>
-      <td><span class="person-cell">${avatarHtml(responsable)}${escHtml(responsable)}</span></td>
-      <td>${fmtFechaHoraMx(l.creado_ts)}</td>
-      <td><span class="res-tag ${l.resultado}">${RESULTADO_TXT[l.resultado] || ''}</span></td>
-      <td>${chipsSeguimientos(l.seguimientos)}</td>
-    </tr>`;
-  }).join('');
-  els.protocoloEvaluados.innerHTML = `
-    <div class="proto-head" style="margin-top:28px;"><h3 style="font-family:var(--display); font-size:13px; color:var(--ink-soft); font-weight:600; letter-spacing:-.005em;">Leads evaluados y etapa actual en el embudo (${todos.length})</h3>
-      <button type="button" class="export-btn" id="protocoloExportEvaluados"><span class="ico-dl"></span><span>Exportar evaluados (CSV)</span></button></div>
-    <div class="embudo-filter-row">
-      <label for="protocoloEvaluadosFiltro">Resultado</label>
-      <select id="protocoloEvaluadosFiltro">${opc('', 'Todos (' + todos.length + ')')}${opc('incumple', 'No cumplen (' + cuenta('incumple') + ')')}${opc('en_plazo', 'En plazo (' + cuenta('en_plazo') + ')')}${opc('cumple', 'Cumplen (' + cuenta('cumple') + ')')}</select>
-    </div>
-    ${total ? `<div class="table-scroll">
-    <table>
-      <thead><tr><th>Lead</th><th>Embudo</th><th>Etapa actual</th><th>Responsable</th><th>Creado</th><th>Resultado</th><th>Seguimientos 1–5</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    </div>
-    <div class="pager">
-      <span class="pager-info">Mostrando ${items.length} de ${total} leads</span>
-      <div class="pager-controls">
-        <button type="button" class="pager-btn" id="protoEvalPrev" ${protocoloEvaluadosPage <= 1 ? 'disabled' : ''} aria-label="Anterior">‹</button>
-        <span class="pager-page">${protocoloEvaluadosPage}</span>
-        <button type="button" class="pager-btn" id="protoEvalNext" ${protocoloEvaluadosPage >= totalPages ? 'disabled' : ''} aria-label="Siguiente">›</button>
-      </div>
-    </div>` : '<div class="empty">Ningún lead evaluado con ese resultado.</div>'}`;
-  document.getElementById('protocoloEvaluadosFiltro').addEventListener('change', e => { protocoloEvaluadosFiltro = e.target.value; protocoloEvaluadosPage = 1; renderProtocoloEvaluados(); });
-  const pv = document.getElementById('protoEvalPrev'), nx = document.getElementById('protoEvalNext');
-  if (pv) pv.addEventListener('click', () => { protocoloEvaluadosPage--; renderProtocoloEvaluados(); });
-  if (nx) nx.addEventListener('click', () => { protocoloEvaluadosPage++; renderProtocoloEvaluados(); });
-  conectarExportProtocolo(els.protocoloEvaluados);
-}
 
 /* ============================== RENDER: Seguimiento en la primera semana ============================== */
 let semanaPayload = null;
@@ -3568,8 +3281,8 @@ function deltaPuntosPastilla(actual, previo) {
   if (d === 0) return '<span class="delta na">=</span>';
   return '<span class="delta ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + ' pts</span>';
 }
-function pastillaTiempos(etiqueta, valor, subHtml, estado) {
-  return '<div class="stat-card plain"' + (estado ? ' data-estado="' + estado + '"' : '') + '>' + etiquetaEstado(estado) + '<div class="stat-label">' + etiqueta + '</div><div class="stat-value">' + valor + '</div><div class="stat-sub">' + subHtml + '</div></div>';
+function pastillaTiempos(etiqueta, valor, subHtml, estado, clase) {
+  return '<div class="stat-card plain' + (clase ? ' ' + clase : '') + '"' + (estado ? ' data-estado="' + estado + '"' : '') + '>' + etiquetaEstado(estado) + '<div class="stat-label">' + etiqueta + '</div><div class="stat-value">' + valor + '</div><div class="stat-sub">' + subHtml + '</div></div>';
 }
 
 function pintarPastillasTiempos() {
@@ -3591,7 +3304,7 @@ function pintarPastillasTiempos() {
     : '<span>' + estado + '</span>';
 
   els.respTimesStats.innerHTML = '<div class="stats-row">' +
-    pastillaTiempos('Entrantes', r.entrantes, subEntrantes) +
+    pastillaTiempos('Entrantes', r.entrantes, subEntrantes, null, 'melon') +
     pastillaTiempos('Promedio (horario laboral)', r.prom == null ? '—' : fmtDuracionCorta(r.prom), subProm,
       r.prom == null ? null : nivelMenor(Math.round(r.prom / 60), SEM_UMBRALES.tiempo.verde, SEM_UMBRALES.tiempo.naranja)) +
     pastillaTiempos('Atendidos en 5 min', r.pctOk == null ? '—' : fmtPct1(r.pctOk) + '%', subOk,
