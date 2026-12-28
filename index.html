@@ -633,8 +633,29 @@
   .inv-fila { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
   .inv-col { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .inv-card { width: 100%; max-width: 372px; min-height: 655px; align-self: flex-start; display: flex; flex-direction: column; padding: 22px; border-radius: 30px; background: #dfe0e3; border: 1px solid rgba(255,255,255,.7); color: #111214; }
+  .inv-valor { font-family: var(--mono, ui-monospace, monospace); font-size: 10.5px; color: #5d5f66; white-space: nowrap; }
+  .inv-barra.actual .inv-valor { color: #111214; font-weight: 600; }
+  .v6-card { margin-bottom: 16px; padding: 22px 26px 20px; border-radius: 30px; background: #dfe0e3; border: 1px solid rgba(255,255,255,.7); color: #111214; }
+  .v6-barras { display: flex; justify-content: space-around; gap: 6px; margin-top: 22px; }
+  .v6-barra { display: flex; flex-direction: column; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+  .v6-monto { font-family: var(--display); font-size: 19px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+  .v6-monto .corto { display: none; }
+  .v6-riel { position: relative; width: 100%; max-width: 64px; height: 200px; border-radius: 999px; background: rgba(255,255,255,.45); overflow: hidden; }
+  .v6-fill { position: absolute; left: 0; right: 0; bottom: 0; min-height: 14px; border-radius: 999px; background: #fff; }
+  .v6-barra.actual .v6-fill { background: #222326; }
+  .v6-linea { position: absolute; left: 0; right: 0; border-top: 2px dashed #ea4a22; }
+  .v6-barra.actual .inv-mes { color: #111214; font-weight: 600; }
+  .v6-pct { margin-top: -5px; font-size: 12px; color: #7a7c83; }
+  @media (max-width: 640px) {
+    .v6-card { padding: 20px 14px 18px; }
+    .v6-monto { font-size: 12px; letter-spacing: 0; }
+    .v6-monto .largo { display: none; }
+    .v6-monto .corto { display: inline; }
+    .v6-riel { height: 160px; }
+    .v6-pct { font-size: 11px; }
+  }
   .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  #resultsRow .inv-card .inv-titulo { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+  #resultsRow .inv-card .inv-titulo, #resultsRow .v6-card .inv-titulo { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
   .inv-sub { margin: 2px 0 0; font-size: 14px; color: #7a7c83; }
   .inv-total { display: flex; align-items: baseline; gap: 10px; margin-top: 20px; font-family: var(--display); font-size: 62px; font-weight: 500; letter-spacing: -.045em; line-height: 1; }
   .inv-total small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: #7a7c83; }
@@ -987,7 +1008,7 @@
         <div class="panel-icon" id="iconSemaforo"></div>
         <div class="panel-title"><h2>Semáforo comercial</h2><p class="panel-sub">Qué tan cerca está el periodo de la meta de cada indicador</p></div>
       </div>
-      <p class="help">Cada semáforo toma su cifra del tablero correspondiente de las otras pestañas. Leads recibidos: leads de campañas contra la meta de 250 al mes, ajustada a los días del periodo. Verde: 90% de la meta o más; naranja: de 70% a menos de 90%; rojo: menos de 70%. Tiempos de respuesta: promedio en horario laboral de los leads entrantes; verde hasta 15 min, naranja de 16 a 30 min, rojo 31 min o más. Leads atendidos en los primeros 5 minutos: porcentaje de los leads entrantes cuya primera atención llegó dentro de los primeros 5 minutos hábiles (el mismo "En 5 min" de Tiempos de respuesta); verde 90% o más, naranja de 70% a 89%, rojo menos de 70%. Volumen de llamadas: total de llamadas del periodo; verde 900 o más, naranja de 800 a 899, rojo menos de 800. Número de seguimientos: promedio de seguimientos (mensajes o llamadas en días distintos) por lead evaluado en el tablero Seguimiento en la primera semana; verde 5 o más, naranja 4 (hasta 4.9), rojo menos de 4. Las metas y los umbrales de llamadas son mensuales: si el periodo no es un mes completo se ajustan proporcionalmente a los días elegidos.</p>
+      <p class="help">Cada semáforo toma su cifra del tablero correspondiente de las otras pestañas. Leads recibidos: leads de campañas contra la meta de 170 al mes, ajustada a los días del periodo. Verde: 90% de la meta o más; naranja: de 70% a menos de 90%; rojo: menos de 70%. Tiempos de respuesta: promedio en horario laboral de los leads entrantes; verde hasta 15 min, naranja de 16 a 30 min, rojo 31 min o más. Leads atendidos en los primeros 5 minutos: porcentaje de los leads entrantes cuya primera atención llegó dentro de los primeros 5 minutos hábiles (el mismo "En 5 min" de Tiempos de respuesta); verde 90% o más, naranja de 70% a 89%, rojo menos de 70%. Volumen de llamadas: total de llamadas del periodo; verde 900 o más, naranja de 800 a 899, rojo menos de 800. Número de seguimientos: promedio de seguimientos (mensajes o llamadas en días distintos) por lead evaluado en el tablero Seguimiento en la primera semana; verde 5 o más, naranja 4 (hasta 4.9), rojo menos de 4. Las metas y los umbrales de llamadas son mensuales: si el periodo no es un mes completo se ajustan proporcionalmente a los días elegidos.</p>
       <div class="semaforo-grid" id="semaforoGrid"></div>
     </div>
     <div class="inv-fila">
@@ -1027,6 +1048,14 @@
       </article>
       </div>
     </div>
+    <article class="v6-card" id="ventas6Card" aria-label="Meta de ventas global cumplida en los últimos 6 meses">
+      <header class="inv-head">
+        <div><h2 class="inv-titulo">Meta de ventas global cumplida</h2><p class="inv-sub" id="v6Sub"></p></div>
+        <span class="inv-chip" id="v6Chip"></span>
+      </header>
+      <div class="v6-barras" id="v6Barras"></div>
+      <p class="inv-nota" id="v6Nota"></p>
+    </article>
     </section>
     <section class="tabpanel" role="tabpanel" id="tab-leads" aria-labelledby="tabBtn-leads" hidden>
     <div class="panel">
@@ -1034,7 +1063,7 @@
         <div class="panel-icon" id="iconLeadsPeriodo"></div>
         <div class="panel-title"><h2>Leads recibidos de campañas por periodo</h2><p class="panel-sub">Mide que esté entrando el volumen de leads correctos.</p></div>
       </div>
-      <p class="help"><b style="color:var(--ink-soft)">Objetivo: 250 leads mensuales</b><br>Cuántos leads de campañas se recibieron en el periodo, vistos de dos formas — por asesor y por embudo. Solo cuenta los leads que traen alguna de las etiquetas Google, Meta, Educonnect o EduGeneral. Las dos sumas tienen que coincidir: es la misma población de leads, nada más que el desglose es distinto.</p>
+      <p class="help"><b style="color:var(--ink-soft)">Objetivo: 170 leads mensuales</b><br>Cuántos leads de campañas se recibieron en el periodo, vistos de dos formas — por asesor y por embudo. Solo cuenta los leads que traen alguna de las etiquetas Google, Meta, Educonnect o EduGeneral. Las dos sumas tienen que coincidir: es la misma población de leads, nada más que el desglose es distinto.</p>
       <div id="leadsPeriodoStats"></div>
       <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:14px;">
         <div style="flex:1; min-width:260px;">
@@ -1766,6 +1795,8 @@ els.btnGenerar.addEventListener('click', async (ev) => {
       if (terminadas < tareas.length) setStatus(`Tableros principales listos · cargando el resto (${terminadas}/${tareas.length})…`, 'pending');
     })));
 
+    cargarVentasSemestre(filtrosSemestre, hasta); // va al final y se llena mes a mes, sin frenar lo demás
+
     setStatus(`Listo · ${perfPayload.total_leads_extraidos} leads · ${crossPayload.totales.leads_calificados} calificados · ${callsPayload.total_llamadas} llamadas` +
       (cacheStats.disco ? ` · ${cacheStats.disco} comparativos tomados de caché (hasta 6 h; Shift+clic en Generar reporte para recalcular)` : ''), 'ok');
   } catch (err) {
@@ -1928,7 +1959,7 @@ function renderLeadsVivos(payload) {
 const META_VENTAS_MENSUAL = 220000;
 
 // Meta total de leads al mes: la del objetivo en pantalla; la usan la tarjeta de Leads recibidos y el semáforo.
-const META_LEADS_MENSUAL = 250;
+const META_LEADS_MENSUAL = 170;
 
 // Metas mensuales fijas por embudo (pendiente moverlas a un config editable);
 // el % y la barra se recalculan solos cada vez que cambian los leads.
@@ -3903,9 +3934,11 @@ function pintarInversion() {
   }
   el('invNota').textContent = nota;
   el('invMax').textContent = tope ? 'máx ' + milesMx(tope) : '—';
+  const hayDatos = !aviso; // lo que no tenga dato en una hoja ya leída va en $0
   el('invBarras').innerHTML = meses.map((m, i) => {
     const corto = nombreMes(m.fecha, false);
     return '<div class="inv-barra' + (i === 5 ? ' actual' : '') + '" title="' + corto + ' ' + m.fecha.getFullYear() + ': ' + (m.total == null ? 'sin dato' : pesosMx(m.total)) + '">' +
+      '<span class="inv-valor">' + (!hayDatos ? '—' : m.total ? milesMx(m.total) : '$0') + '</span>' +
       '<span class="inv-riel">' + (m.total ? '<span class="inv-fill" style="height:' + (m.total / (tope * 1.2)) * 100 + '%"></span>' : '') + '</span>' +
       '<span class="inv-mes">' + corto + '</span></div>';
   }).join('');
@@ -3955,6 +3988,60 @@ function pintarVentaFria() {
   el('ventaFriaNota').textContent = !m ? 'Cargando…' : !datos ? 'No se pudo cargar'
     : datos.ventas ? datos.ventas + (datos.ventas === 1 ? ' venta ganada' : ' ventas ganadas') + ' en Kommo con etiqueta de venta cruzada o en frío'
     : 'Sin ventas ganadas este mes con etiqueta de venta cruzada o en frío';
+}
+
+/* ---- Ventas de los últimos 6 meses contra la meta global (Resumen): ganadas por fecha de cierre, de Kommo ---- */
+// Los 6 meses que terminan en el mes del reporte; el mes en curso llega hasta hoy.
+function seisMeses(hasta) {
+  const [y, m] = hasta.split('-').map(Number);
+  return [5, 4, 3, 2, 1, 0].map(atras => mesDelFinal(fmt(new Date(y, m - 1 - atras, 1))));
+}
+async function cargarVentasSemestre(filtros, hasta) {
+  const num = reporteNum;
+  const datos = seisMeses(hasta).map(m => ({ ...m, monto: null }));
+  resumenDato('semestre', datos);
+  for (let i = datos.length - 1; i >= 0; i--) { // del mes actual hacia atrás, uno a la vez: no saturar Kommo
+    const mes = datos[i];
+    try {
+      const data = await callWebhook({
+        type: 'leads', view: 'performance', date_from: mes.desde, date_to: mes.hasta, filter_by: 'closed_at',
+        pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: filtros.tagIds,
+      }, 'barrido', { cache: true });
+      const emb = Object.values(extractPayload(data, 'por_embudo').por_embudo || {});
+      mes.monto = emb.reduce((a, e) => a + (e.monto_ganado || 0), 0);
+      mes.ventas = emb.reduce((a, e) => a + (e.ganado || 0), 0);
+    } catch (err) {
+      mes.error = true;
+      console.error(err);
+    }
+    if (num !== reporteNum) return;
+    resumenDato('semestre', datos);
+  }
+}
+function pintarVentas6() {
+  const el = id => document.getElementById(id);
+  const meta = META_VENTAS_MENSUAL;
+  const datos = RES.semestre || seisMeses(RES.hasta).map(m => ({ ...m, monto: null }));
+  const tope = Math.max(meta, ...datos.map(d => d.monto || 0)) * 1.06;
+  const faltan = datos.some(d => d.monto == null && !d.error), fallas = datos.filter(d => d.error).length;
+  el('v6Sub').textContent = 'Últimos 6 meses · meta ' + pesosMx(meta) + ' al mes';
+  el('v6Chip').textContent = faltan ? 'Cargando…' : 'total ' + pesosMx(datos.reduce((a, d) => a + (d.monto || 0), 0));
+  el('v6Barras').innerHTML = datos.map((d, i) => {
+    const [y, m] = d.desde.split('-').map(Number);
+    const corto = nombreMes(new Date(y, m - 1, 1), false);
+    const sinDato = d.error ? '—' : '…';
+    const pct = d.monto == null ? '' : Math.round(d.monto / meta * 100) + '%';
+    return '<div class="v6-barra' + (i === 5 ? ' actual' : '') + '" title="' + corto + ' ' + y + ': ' +
+      (d.monto == null ? 'sin dato' : pesosMx(d.monto) + ' · ' + d.ventas + (d.ventas === 1 ? ' venta' : ' ventas') + ' · ' + pct + ' de la meta') + '">' +
+      '<span class="v6-monto"><span class="largo">' + (d.monto == null ? sinDato : pesosMx(d.monto)) + '</span>' +
+      '<span class="corto">' + (d.monto == null ? sinDato : '$' + Math.round(d.monto / 1000) + 'K') + '</span></span>' +
+      '<span class="v6-riel">' + (d.monto ? '<span class="v6-fill" style="height:' + (d.monto / tope) * 100 + '%"></span>' : '') +
+      '<span class="v6-linea" style="bottom:' + (meta / tope) * 100 + '%"></span></span>' +
+      '<span class="inv-mes">' + corto + '</span><span class="v6-pct">' + (pct || '&nbsp;') + '</span></div>';
+  }).join('');
+  el('v6Nota').textContent = fallas
+    ? 'No se pudo cargar ' + (fallas === 1 ? '1 mes' : fallas + ' meses') + '. Vuelve a generar el reporte.'
+    : 'La línea punteada es la meta mensual. Ventas ganadas en Kommo, por fecha de cierre.';
 }
 
 /* ---- Meta cumplida del mes (Resumen): ventas ganadas del mes contra la meta mensual. Datos reales ---- */
@@ -4011,7 +4098,7 @@ function pintarMetaMes() {
 function pintarResumen() {
   if (!els.semaforoGrid) return;
   if (!RES.desde) { els.semaforoGrid.innerHTML = ''; return; }
-  pintarSemaforo(); pintarInversion(); pintarVentaFria(); pintarMetaMes();
+  pintarSemaforo(); pintarInversion(); pintarVentaFria(); pintarMetaMes(); pintarVentas6();
 }
 document.getElementById('tab-resumen').addEventListener('click', e => {
   const b = e.target.closest('[data-ir-tab]');
