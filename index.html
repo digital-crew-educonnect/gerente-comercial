@@ -654,6 +654,25 @@
     .v6-riel { height: 160px; }
     .v6-pct { font-size: 11px; }
   }
+  .v6-card.v6-columna { margin-bottom: 0; }
+  .v6-columna .v6-monto { font-size: 15px; }
+  .v6-columna .v6-riel { height: 150px; max-width: 48px; }
+  .v6-barra.verde .v6-fill { background: var(--sem-verde); }
+  .v6-barra.naranja .v6-fill { background: #d98e0b; }
+  .v6-barra.rojo .v6-fill { background: #d93a3a; }
+  .v6-barra.verde .v6-pct { color: #0f6a31; font-weight: 600; }
+  .v6-barra.naranja .v6-pct { color: #8a5a00; font-weight: 600; }
+  .v6-barra.rojo .v6-pct { color: #b42318; font-weight: 600; }
+  .v6-columna .v6-linea { border-top-color: #111214; opacity: .55; }
+  .v6-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 0; padding: 0; font-size: 12px; color: #5d5f66; }
+  .v6-leyenda li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+  .v6-leyenda .verde::before { background: var(--sem-verde); }
+  .v6-leyenda .naranja::before { background: #d98e0b; }
+  .v6-leyenda .rojo::before { background: #d93a3a; }
+  @media (max-width: 640px) {
+    .v6-columna .v6-monto { font-size: 12px; }
+    .v6-columna .v6-riel { height: 130px; }
+  }
   .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   #resultsRow .inv-card .inv-titulo, #resultsRow .v6-card .inv-titulo { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
   .inv-sub { margin: 2px 0 0; font-size: 14px; color: #7a7c83; }
@@ -1035,6 +1054,15 @@
           <ul class="meta-lista" id="ventaFriaLista"></ul>
         </div>
         <p class="inv-nota" id="ventaFriaNota"></p>
+      </article>
+      <article class="v6-card v6-columna" id="fria6Card" aria-label="Venta en frío y cruzada en los últimos 6 meses">
+        <header class="inv-head">
+          <div><h2 class="inv-titulo">Venta en frío / cruzada · último semestre</h2><p class="inv-sub" id="f6Sub"></p></div>
+          <span class="inv-chip" id="f6Chip"></span>
+        </header>
+        <div class="v6-barras" id="f6Barras"></div>
+        <ul class="v6-leyenda"><li class="verde">90% o más</li><li class="naranja">70 a 89%</li><li class="rojo">Menos de 70%</li></ul>
+        <p class="inv-nota" id="f6Nota"></p>
       </article>
       <article class="logro-card" id="metaMesCard" aria-label="Meta cumplida del mes">
         <div class="logro-fondo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -4048,7 +4076,7 @@ function seisMeses(hasta) {
 }
 async function cargarVentasSemestre(filtros, hasta) {
   const num = reporteNum;
-  const datos = seisMeses(hasta).map(m => ({ ...m, monto: null }));
+  const datos = seisMeses(hasta).map(m => ({ ...m, monto: null, frio: null }));
   resumenDato('semestre', datos);
   for (let i = datos.length - 1; i >= 0; i--) { // del mes actual hacia atrás, uno a la vez: no saturar Kommo
     const mes = datos[i];
@@ -4057,7 +4085,11 @@ async function cargarVentasSemestre(filtros, hasta) {
         type: 'leads', view: 'performance', date_from: mes.desde, date_to: mes.hasta, filter_by: 'closed_at',
         pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: filtros.tagIds,
       }, 'barrido', { cache: true });
-      const emb = Object.values(extractPayload(data, 'por_embudo').por_embudo || {});
+      const payload = extractPayload(data, 'por_embudo');
+      const emb = Object.values(payload.por_embudo || {});
+      const frio = ventasEnFrio(payload.ganados_detalle);
+      mes.frio = frio.monto;
+      mes.frioVentas = frio.ventas;
       mes.monto = emb.reduce((a, e) => a + (e.monto_ganado || 0), 0);
       mes.ventas = emb.reduce((a, e) => a + (e.ganado || 0), 0);
     } catch (err) {
@@ -4069,14 +4101,14 @@ async function cargarVentasSemestre(filtros, hasta) {
   }
 }
 // Barras de 6 meses con la meta punteada. "campo" es el dato de cada mes; null = todavía cargando.
-function barrasSeisMeses(datos, { meta, campo, largo, corto, detalle = () => '' }) {
+function barrasSeisMeses(datos, { meta, campo, largo, corto, detalle = () => '', color = () => '' }) {
   const tope = Math.max(meta, ...datos.map(d => d[campo] || 0)) * 1.06;
   return datos.map((d, i) => {
     const [y, m] = d.desde.split('-').map(Number);
     const mes = nombreMes(new Date(y, m - 1, 1), false);
     const v = d[campo], sinDato = d.error ? '—' : '…';
     const pct = v == null ? '' : Math.round(v / meta * 100) + '%';
-    return '<div class="v6-barra' + (i === 5 ? ' actual' : '') + '" title="' + mes + ' ' + y + ': ' +
+    return '<div class="v6-barra' + (i === 5 ? ' actual' : '') + (v == null ? '' : ' ' + color(Math.round(v / meta * 100))) + '" title="' + mes + ' ' + y + ': ' +
       (v == null ? 'sin dato' : largo(v) + detalle(d) + ' · ' + pct + ' de la meta') + '">' +
       '<span class="v6-monto"><span class="largo">' + (v == null ? sinDato : largo(v)) + '</span>' +
       '<span class="corto">' + (v == null ? sinDato : corto(v)) + '</span></span>' +
@@ -4084,6 +4116,23 @@ function barrasSeisMeses(datos, { meta, campo, largo, corto, detalle = () => '' 
       '<span class="v6-linea" style="bottom:' + (meta / tope) * 100 + '%"></span></span>' +
       '<span class="inv-mes">' + mes + '</span><span class="v6-pct">' + (pct || '&nbsp;') + '</span></div>';
   }).join('');
+}
+function pintarFria6() {
+  const el = id => document.getElementById(id);
+  const meta = META_VENTA_FRIA;
+  const datos = RES.semestre || seisMeses(RES.hasta).map(m => ({ ...m, frio: null }));
+  const faltan = datos.some(d => d.frio == null && !d.error), fallas = datos.filter(d => d.error).length;
+  el('f6Sub').textContent = 'Meta ' + pesosMx(meta) + ' al mes';
+  el('f6Chip').textContent = faltan ? 'Cargando…' : 'total ' + pesosMx(datos.reduce((a, d) => a + (d.frio || 0), 0));
+  el('f6Barras').innerHTML = barrasSeisMeses(datos, {
+    meta, campo: 'frio', largo: pesosMx,
+    corto: v => '$' + (v / 1000).toLocaleString('es-MX', { maximumFractionDigits: v < 10000 ? 1 : 0 }) + 'K',
+    detalle: d => ' · ' + d.frioVentas + (d.frioVentas === 1 ? ' venta' : ' ventas'),
+    color: pct => (pct >= 90 ? 'verde' : pct >= 70 ? 'naranja' : 'rojo'),
+  });
+  el('f6Nota').textContent = fallas
+    ? 'No se pudo cargar ' + (fallas === 1 ? '1 mes' : fallas + ' meses') + '. Vuelve a generar el reporte.'
+    : 'Ventas ganadas en Kommo con etiqueta de venta cruzada o en frío.';
 }
 function pintarVentas6() {
   const el = id => document.getElementById(id);
@@ -4155,7 +4204,7 @@ function pintarMetaMes() {
 function pintarResumen() {
   if (!els.semaforoGrid) return;
   if (!RES.desde) { els.semaforoGrid.innerHTML = ''; return; }
-  pintarSemaforo(); pintarInversion(); pintarVentaFria(); pintarMetaMes(); pintarVentas6();
+  pintarSemaforo(); pintarInversion(); pintarVentaFria(); pintarMetaMes(); pintarVentas6(); pintarFria6();
 }
 document.getElementById('tab-resumen').addEventListener('click', e => {
   const b = e.target.closest('[data-ir-tab]');
