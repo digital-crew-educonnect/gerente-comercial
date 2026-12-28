@@ -1078,6 +1078,14 @@
         </div>
       </div>
     </div>
+    <article class="v6-card" id="leadsMesCard" aria-label="Leads recibidos en los últimos 6 meses">
+      <header class="inv-head">
+        <div><h2 class="inv-titulo">Histórico de leads recibidos</h2><p class="inv-sub" id="l6Sub">Últimos 6 meses</p></div>
+        <span class="inv-chip" id="l6Chip"></span>
+      </header>
+      <div class="v6-barras" id="l6Barras"></div>
+      <p class="inv-nota" id="l6Nota">Se cargará al terminar los tableros principales.</p>
+    </article>
     <div class="panel">
       <div class="panel-head">
         <div class="panel-icon" id="iconLeadsVivos"></div>
@@ -1774,6 +1782,7 @@ els.btnGenerar.addEventListener('click', async (ev) => {
     if (reporteEnCola) return;
     // Las gráficas mes a mes (Productividad y Ventas) e Iteraciones no se piden aquí: se cargan la primera vez que se abre su pestaña.
     registrarPestanasPerezosas({
+      leads: [() => cargarLeadsMes(filtrosSemestre, hasta)],
       ejecucion: [() => cargarTiemposMes(filtrosSemestre, desde, hasta)],
       productividad: [() => cargarLlamadasMes(filtrosSemestre, desde, hasta)],
       ventas: [
@@ -1820,6 +1829,8 @@ function prepararPestanasPerezosas() {
   [els.comparativaParcialTable, els.llamadasMesChart, els.respTimesMesChart,
     document.getElementById('dmsTabla'), document.getElementById('incidenciasTabla')].forEach(el => { if (el) el.innerHTML = aviso; });
   [els.comparativaParcialStats, els.llamadasMesStats, els.respTimesMesStats].forEach(el => { if (el) el.innerHTML = ''; });
+  ['l6Barras', 'l6Chip'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+  document.getElementById('l6Nota').textContent = 'Se cargará al terminar los tableros principales.';
 }
 function registrarPestanasPerezosas(mapa) {
   pestanasPerezosas = { ...mapa };
@@ -1883,6 +1894,45 @@ async function cargarLeadsCampanas(filtros, desde, hasta) {
     els.leadsPorEmbudoTable.innerHTML = '';
     console.error(err);
   }
+}
+
+/* ============================== RENDER: Leads recibidos mes a mes (global) ============================== */
+// Misma definición que el tablero de arriba (etiquetas de campaña, todos los embudos), por fecha de creación.
+async function cargarLeadsMes(filtros, hasta) {
+  const num = reporteNum;
+  const datos = seisMeses(hasta).map(m => ({ ...m, leads: null }));
+  const efectivas = filtros.tagIds.length ? tagsCampanaIds.filter(id => filtros.tagIds.includes(id)) : tagsCampanaIds;
+  pintarLeadsMes(datos);
+  for (let i = datos.length - 1; i >= 0; i--) { // del mes actual hacia atrás, uno a la vez: no saturar Kommo
+    const mes = datos[i];
+    try {
+      if (!tagsCampanaIds.length) throw new Error('no se encontraron las etiquetas de campaña en el catálogo');
+      if (!efectivas.length) mes.leads = 0;
+      else {
+        const data = await callWebhook({
+          type: 'leads', view: 'performance', date_from: mes.desde, date_to: mes.hasta, filter_by: 'created_at',
+          pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: efectivas,
+        }, 'barrido', { cache: true });
+        mes.leads = Object.values(extractPayload(data, 'por_embudo').leads_por_embudo || {}).reduce((a, v) => a + v, 0);
+      }
+    } catch (err) {
+      mes.error = true;
+      console.error(err);
+    }
+    if (num !== reporteNum) return;
+    pintarLeadsMes(datos);
+  }
+}
+function pintarLeadsMes(datos) {
+  const el = id => document.getElementById(id);
+  const meta = META_LEADS_MENSUAL;
+  const faltan = datos.some(d => d.leads == null && !d.error), fallas = datos.filter(d => d.error).length;
+  el('l6Sub').textContent = 'Últimos 6 meses · meta ' + nMx(meta) + ' al mes';
+  el('l6Chip').textContent = faltan ? 'Cargando…' : 'total ' + nMx(datos.reduce((a, d) => a + (d.leads || 0), 0));
+  el('l6Barras').innerHTML = barrasSeisMeses(datos, { meta, campo: 'leads', largo: nMx, corto: nMx });
+  el('l6Nota').textContent = fallas
+    ? 'No se pudo cargar ' + (fallas === 1 ? '1 mes' : fallas + ' meses') + '. Vuelve a generar el reporte.'
+    : 'La línea punteada es la meta mensual. Leads de campañas de todos los embudos, por fecha de creación.';
 }
 
 /* ============================== RENDER: Leads por periodo ============================== */
@@ -4018,27 +4068,34 @@ async function cargarVentasSemestre(filtros, hasta) {
     resumenDato('semestre', datos);
   }
 }
+// Barras de 6 meses con la meta punteada. "campo" es el dato de cada mes; null = todavía cargando.
+function barrasSeisMeses(datos, { meta, campo, largo, corto, detalle = () => '' }) {
+  const tope = Math.max(meta, ...datos.map(d => d[campo] || 0)) * 1.06;
+  return datos.map((d, i) => {
+    const [y, m] = d.desde.split('-').map(Number);
+    const mes = nombreMes(new Date(y, m - 1, 1), false);
+    const v = d[campo], sinDato = d.error ? '—' : '…';
+    const pct = v == null ? '' : Math.round(v / meta * 100) + '%';
+    return '<div class="v6-barra' + (i === 5 ? ' actual' : '') + '" title="' + mes + ' ' + y + ': ' +
+      (v == null ? 'sin dato' : largo(v) + detalle(d) + ' · ' + pct + ' de la meta') + '">' +
+      '<span class="v6-monto"><span class="largo">' + (v == null ? sinDato : largo(v)) + '</span>' +
+      '<span class="corto">' + (v == null ? sinDato : corto(v)) + '</span></span>' +
+      '<span class="v6-riel">' + (v ? '<span class="v6-fill" style="height:' + (v / tope) * 100 + '%"></span>' : '') +
+      '<span class="v6-linea" style="bottom:' + (meta / tope) * 100 + '%"></span></span>' +
+      '<span class="inv-mes">' + mes + '</span><span class="v6-pct">' + (pct || '&nbsp;') + '</span></div>';
+  }).join('');
+}
 function pintarVentas6() {
   const el = id => document.getElementById(id);
   const meta = META_VENTAS_MENSUAL;
   const datos = RES.semestre || seisMeses(RES.hasta).map(m => ({ ...m, monto: null }));
-  const tope = Math.max(meta, ...datos.map(d => d.monto || 0)) * 1.06;
   const faltan = datos.some(d => d.monto == null && !d.error), fallas = datos.filter(d => d.error).length;
   el('v6Sub').textContent = 'Últimos 6 meses · meta ' + pesosMx(meta) + ' al mes';
   el('v6Chip').textContent = faltan ? 'Cargando…' : 'total ' + pesosMx(datos.reduce((a, d) => a + (d.monto || 0), 0));
-  el('v6Barras').innerHTML = datos.map((d, i) => {
-    const [y, m] = d.desde.split('-').map(Number);
-    const corto = nombreMes(new Date(y, m - 1, 1), false);
-    const sinDato = d.error ? '—' : '…';
-    const pct = d.monto == null ? '' : Math.round(d.monto / meta * 100) + '%';
-    return '<div class="v6-barra' + (i === 5 ? ' actual' : '') + '" title="' + corto + ' ' + y + ': ' +
-      (d.monto == null ? 'sin dato' : pesosMx(d.monto) + ' · ' + d.ventas + (d.ventas === 1 ? ' venta' : ' ventas') + ' · ' + pct + ' de la meta') + '">' +
-      '<span class="v6-monto"><span class="largo">' + (d.monto == null ? sinDato : pesosMx(d.monto)) + '</span>' +
-      '<span class="corto">' + (d.monto == null ? sinDato : '$' + Math.round(d.monto / 1000) + 'K') + '</span></span>' +
-      '<span class="v6-riel">' + (d.monto ? '<span class="v6-fill" style="height:' + (d.monto / tope) * 100 + '%"></span>' : '') +
-      '<span class="v6-linea" style="bottom:' + (meta / tope) * 100 + '%"></span></span>' +
-      '<span class="inv-mes">' + corto + '</span><span class="v6-pct">' + (pct || '&nbsp;') + '</span></div>';
-  }).join('');
+  el('v6Barras').innerHTML = barrasSeisMeses(datos, {
+    meta, campo: 'monto', largo: pesosMx, corto: v => '$' + Math.round(v / 1000) + 'K',
+    detalle: d => ' · ' + d.ventas + (d.ventas === 1 ? ' venta' : ' ventas'),
+  });
   el('v6Nota').textContent = fallas
     ? 'No se pudo cargar ' + (fallas === 1 ? '1 mes' : fallas + ' meses') + '. Vuelve a generar el reporte.'
     : 'La línea punteada es la meta mensual. Ventas ganadas en Kommo, por fecha de cierre.';
