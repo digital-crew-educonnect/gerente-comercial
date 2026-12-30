@@ -114,6 +114,7 @@
     color: var(--ink); margin: 0; letter-spacing: -.005em;
   }
   .help { color: var(--ink-faint); font-size: 13px; margin: 0 0 16px; max-width: 720px; line-height: 1.6; }
+  .nota-agenda { margin: 12px 0 14px; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
   .panel-head { flex-wrap: wrap; }
 
   /* ---------- Stat cards ---------- */
@@ -1138,7 +1139,8 @@
         <div class="panel-icon" id="iconTiempos"></div>
         <div class="panel-title"><h2>Tiempos de respuesta a leads entrantes</h2><p class="panel-sub">Mide la rapidez del primer contacto. Un lead sin respuesta ágil se enfría y deja de responder.</p></div>
       </div>
-      <p class="help"><b style="color:var(--ink-soft)">Objetivo: -5 minutos</b><br>Por cada embudo, el promedio de tiempo entre la creación del lead y su primera atención: llamada saliente, nota nueva, mensaje saliente o conversación contestada (lo que ocurra primero, sobre el contacto del lead), contando solo horas dentro de horario laboral (lunes a viernes, 9:00-18:00, sin contar los días festivos oficiales de descanso obligatorio). No incluye los leads que un usuario creó a mano (no son entrantes), los descalificados por Optout o Prueba, ni, por defecto, los de Embudo global; este último solo se incluye si lo seleccionas en el filtro de embudos.</p>
+      <p class="help"><b style="color:var(--ink-soft)">Objetivo: -5 minutos</b><br>Por cada embudo, el promedio de tiempo entre la creación del lead y su primera atención: llamada saliente, nota nueva, mensaje saliente o conversación contestada (lo que ocurra primero, sobre el contacto del lead), contando solo horas dentro de horario laboral (lunes a viernes, 9:00-18:00, sin contar los días festivos oficiales de descanso obligatorio). No incluye los leads que un usuario creó a mano (no son entrantes), los descalificados por Optout o Prueba, ni, por defecto, los de Embudo global; este último solo se incluye si lo seleccionas en el filtro de embudos.<br><b style="color:var(--ink-soft)">Llamadas agendadas:</b> mientras el vendedor está en una llamada agendada con Manu o con un cliente, el reloj de sus leads se detiene. No detienen el reloj las citas "Tu estrategia de crecimiento", las de inicio de proyecto web ni las que digan "prueba".</p>
+      <div class="nota-agenda" id="respTimesAgendaNota" hidden></div>
       <div id="respTimesStats"></div>
       <h3 class="cv-titulo">Comparativa vs el último semestre</h3>
       <p class="cv-sub">Los últimos 6 meses, con los mismos días que elegiste arriba. Respeta el filtro de embudos. En el promedio, más bajo es mejor. Cada color tiene su propia escala.</p>
@@ -1430,6 +1432,7 @@ const els = {
   respTimesFueraMeta: document.getElementById('respTimesFueraMeta'),
   respTimesAsesorTable: document.getElementById('respTimesAsesorTable'),
   respTimesNota: document.getElementById('respTimesNota'),
+  respTimesAgendaNota: document.getElementById('respTimesAgendaNota'),
   rawJsonRespTimes: document.getElementById('rawJsonRespTimes'),
 };
 
@@ -3610,7 +3613,18 @@ function renderTablaTiemposAsesor() {
   });
 }
 
+/* Una línea bajo el objetivo: de quién se descuentan llamadas, o que no se pudo leer su agenda. */
+function pintarNotaAgenda(agenda) {
+  els.respTimesAgendaNota.hidden = !agenda;
+  if (!agenda) return;
+  const vendedor = nombreAgente(agenda.asesor_id);
+  els.respTimesAgendaNota.textContent = agenda.leida
+    ? '📅 Se descuentan las llamadas agendadas de ' + vendedor + '.'
+    : '⚠️ No se descontaron las llamadas de ' + vendedor + ': agenda sin conexión.';
+}
+
 function renderTiemposRespuesta(payload) {
+  pintarNotaAgenda(payload.agenda);
   const embudos = Object.values(payload.por_embudo || {});
   if (!embudos.length) { respTimesActual = null; els.respTimesMesStats.innerHTML = ''; els.respTimesMesChart.innerHTML = ''; els.respTimesStats.innerHTML = ''; els.respTimesAsesorTable.innerHTML = ''; els.respTimesFueraMeta.innerHTML = ''; els.respTimesTable.innerHTML = '<div class="empty">Sin datos en este periodo.</div>'; return; }
 
